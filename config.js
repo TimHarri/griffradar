@@ -3,6 +3,6 @@
 // Dieser Schlüssel darf öffentlich sein, der Schutz kommt aus den Regeln in supabase/schema.sql.
 // Niemals den Schlüssel "service_role" oder "secret" hier eintragen.
 window.GRIFFRADAR = {
-  supabaseUrl: "ewdvlgsprawcidypdbic",
+  supabaseUrl: "https://ewdvlgsprawcidypdbic.supabase.co",
   supabaseKey: "sb_publishable_iUIJxVuOOHa2tmK8xokzjQ_PT8jQiA8"
 };

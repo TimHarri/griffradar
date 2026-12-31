@@ -549,6 +549,7 @@ async function setSess(s){SESS=s||null;ROLE=null;canW=false;
   const[R,U,Dl,S,M]=await Promise.all(['releases','upcoming','deals','sources','meta'].map(get));
   rel=R;upc=U;deals=Dl;src=S;meta=M.status||null;VAT=(M.vat&&M.vat.hosts)||{};ready=true;all();
  }catch{dealErr=true;fail('Die Daten konnten nicht geladen werden. Bitte die Seite neu öffnen.')}
+ if(CFG.supabaseUrl&&!/^https?:\/\//.test(CFG.supabaseUrl))CFG.supabaseUrl='https://'+CFG.supabaseUrl.replace(/\.supabase\.co.*$/,'')+'.supabase.co';
  if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase){
   SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
   DBR={collection:()=>({add:async d=>{const{error}=await SB.from('inventory').insert({data:d});if(error)throw error;await invLoad()}}),
