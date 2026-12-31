@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Griffradar</title>
+<meta name="description" content="Neu erschienene und angekündigte Klettergriffe, Makros und Volumen für Deutschland, mit Angeboten der Shops.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#202020" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Griffradar">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Neutrales Grau seit 31.12.2026. Vorherige Werte (Grau mit Gruenstich, wie BoulderPics und Boulderhalle3D):
+--bg:light-dark(#d3d6d4,#141618);--card:light-dark(#fff,#1f2225);--ink:light-dark(#16181a,#f2f1ec);--soft:light-dark(#5b6165,#a6adb1);--line:light-dark(#dfe1df,#34393d);--fill:light-dark(#eff0ee,#2a2e32);--wall:light-dark(#b9bfbc,#2b3034) */
+:root{color-scheme:light dark;--bg:light-dark(#d5d5d5,#151515);--card:light-dark(#fff,#202020);--ink:light-dark(#171717,#f1f1f1);--soft:light-dark(#5f5f5f,#aaaaaa);--line:light-dark(#e0e0e0,#383838);--fill:light-dark(#efefef,#2c2c2c);--wall:light-dark(#bcbcbc,#2f2f2f);--tape:#e3342b;--link:light-dark(#c3241c,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}a:hover{color:var(--link)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 14px;background:var(--fill);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button svg.i{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+input,select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--fill);padding:8px 12px}
+:focus-visible{outline:3px solid #1f74f0;outline-offset:2px}
+.soft{color:var(--soft);font-size:15px}.n{font-variant-numeric:tabular-nums}[hidden]{display:none!important}
+.in{max-width:1240px;margin:auto;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+.card{background:var(--card);border-radius:14px;padding:14px}
+@media(min-width:900px){.in{padding-inline:20px}.card{padding:18px 20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{background:var(--card)}#top .in{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:12px}
+h1{font-size:28px}h1 span{color:var(--tape)}#stand{font-size:14px;text-align:right}
+#nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+#nav .in{padding-block:6px;display:flex;gap:6px;align-items:center}
+#tabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;margin:-3px;padding:3px}
+#tabs button{flex:none;background:none;color:var(--soft);padding:0 12px}#tabs button[aria-current]{background:var(--tape);color:#fff}
+#sbtn{width:44px;padding:0;flex:none}#sbtn[aria-expanded=true]{background:var(--ink);color:var(--card)}
+#srow{padding-bottom:8px!important}
+.hs{display:flex;gap:8px;align-items:baseline;margin-top:8px;font-size:15px;line-height:1.35}.hs i{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(1px);background:var(--soft)}
+.hs.ok i{background:#2f9e5b}.hs.warn i{background:#e09b00}.hs.bad i{background:var(--tape)}.hs.bad{font-weight:600}.hs small{display:block;font-weight:400;color:var(--soft)}
+#hsum{margin-bottom:16px}#hsum .bars{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:6px}#hsum .bars span{display:flex;gap:7px;align-items:baseline}#hsum .bars b{font:700 24px/1 "Barlow Condensed",sans-serif}
+#hsum ul{margin:10px 0 0;padding:0;list-style:none}#hsum li{padding:6px 0;border-top:1px solid var(--line)}
+button.lnk{min-height:36px;padding:0 12px;margin:4px 0 0 18px;border-radius:8px;background:var(--fill);font-size:15px;font-weight:600}
+[id^="src-"],[id^="r-deal"],#hsum{scroll-margin-top:140px}
+.flash{outline:3px solid var(--tape);outline-offset:3px;transition:outline-color 1.4s}
+#stand button{min-height:0;padding:0;background:none;color:var(--tape);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+</style>
+<header id="top"><div class="in"><h1>Griff<span>radar</span></h1><span id="stand" class="soft">Daten werden geladen</span></div></header>
+<nav id="nav" aria-label="Ansichten"><div class="in"><div id="tabs"><button data-v="neuheiten" aria-current="page">Neuheiten</button><button data-v="demnaechst">Demnächst</button><button data-v="angebote">Angebote</button><button data-v="bestand">Bestand</button><button data-v="ohne-datum">Ohne Datum</button><button data-v="quellen">Quellen</button></div>
+<button id="sbtn" aria-label="Suchen" aria-expanded="false" aria-controls="srow"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></div>
+<div class="in" id="srow" hidden><input id="q" type="search" placeholder="Marke, Serie oder Griff" aria-label="Suchen" autocomplete="off" enterkeyhint="search"></div></nav>
+
+<style>
+main{padding-block:14px 40px}
+#v-neuheiten{display:grid;gap:12px}
+#over{display:grid;gap:12px;align-content:start}
+#head{font-size:clamp(30px,8.4vw,40px)}#sub{margin-top:4px}
+#seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--fill);border-radius:10px;padding:4px;margin-top:12px}
+#seg button{padding:0;background:none;font:600 18px "Barlow Condensed",sans-serif}#seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+#wall{--l:90px;position:relative;margin-top:10px;border-radius:10px;overflow:hidden;background:var(--wall)}
+.lane{display:grid;grid-template-columns:var(--l) minmax(0,1fr);height:44px;border-bottom:1px solid light-dark(#0000001c,#ffffff17)}
+.lane>span{font:600 16px/44px "Barlow Condensed",sans-serif;padding-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{position:relative;margin:0 22px 0 14px;background:radial-gradient(circle,light-dark(#0000002e,#ffffff24) 1.8px,transparent 2.3px) 50% 50%/22px 22px}
+.win{position:absolute;inset:0 -22px 0 auto;background:light-dark(#ffffff8c,#ffffff1c)}
+.hold{position:absolute;top:50%;translate:-50% -50%;width:44px;height:44px;min-height:0;padding:0;background:none;transition:opacity .2s}
+.hold svg{overflow:visible;filter:drop-shadow(0 1.5px 1px #0005)}.hold.dim{opacity:.22}
+.hold b{position:absolute;right:0;top:0;min-width:19px;height:19px;border-radius:10px;background:var(--card);color:var(--ink);font:600 13px/19px Barlow,sans-serif;box-shadow:0 0 0 1px #0003}
+.axis{height:26px;border:0}.axis .track{background:none}.axis i{position:absolute;top:3px;translate:-50% 0;font:500 14px "Barlow Condensed",sans-serif;white-space:nowrap}
+#pick{margin-top:10px;display:grid;gap:6px}#pick button{justify-content:space-between;text-align:left;width:100%;padding:8px 12px}#pick small{font-size:14px;font-weight:400;color:var(--soft);flex:none}
+#flt{display:flex;gap:6px}#typ{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;margin:-3px;padding:3px}
+#typ button{flex:1 0 auto;background:var(--card);padding:0 11px}#typ button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+#fbtn{width:44px;padding:0;flex:none;background:var(--card);position:relative}#fbtn[aria-expanded=true]{background:var(--ink);color:var(--card)}
+#fbtn.on::after{content:"";position:absolute;right:7px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--tape)}
+#fpan{display:grid;gap:12px}.fg b{font-size:15px}.fg .chips{margin-top:4px}#fpan .chips button{background:var(--fill)}#fpan .chips button[aria-pressed=true]{background:var(--ink);color:var(--card)}#fpan label{font-weight:600;font-size:15px;display:grid;gap:5px}#fpan select{font-weight:400}
+#fpan .ck{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:500;line-height:1.3}.ck input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--tape)}
+@media(min-width:900px){#wall{--l:110px}#v-neuheiten{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}#over{position:sticky;top:72px}}
+</style>
+<main class="in">
+<section id="v-neuheiten">
+ <div id="over">
+  <div class="card" id="hero"><div id="wall" aria-label="Neuheiten der letzten 60 Tage nach Portal"></div><h2 id="head">Neue Griffe, Makros und Volumen</h2><p class="soft" id="sub">Hersteller-Shops und Vertriebe an einem Ort.</p>
+   <div id="seg" role="group" aria-label="Zeitraum in Tagen"></div>
+   <div id="pick" hidden></div></div>
+  <div id="flt"><div id="typ" role="group" aria-label="Art"></div><button id="fbtn" aria-label="Weitere Filter" aria-expanded="false" aria-controls="fpan"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+  <div id="fpan" class="card" hidden><div class="fg"><b>Griffart</b><div class="chips" id="fsh" role="group" aria-label="Griffart"></div></div><div class="fg"><b>Größe</b><div class="chips" id="fsz" role="group" aria-label="Größe"></div></div><label for="por">Portal<select id="por"><option value="">Alle Portale</option></select></label>
+   <label class="ck" for="all"><input id="all" type="checkbox">Auch Set-Angebote, Aufbereitetes und Massenimporte</label><label class="ck" for="ex"><input id="ex" type="checkbox">Geschätzte Griffarten und Größen einbeziehen</label></div>
+ </div>
+ <div id="list"></div>
+</section>
+
+<style>
+#list{display:grid;gap:12px;align-content:start}
+.rel{scroll-margin-top:68px;outline:3px solid transparent;transition:outline-color .6s}.rel.hit{outline-color:var(--tape);transition:none}
+.hd{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 12px;align-items:start}
+.hd h3{font-size:25px}.hd time{text-align:right;font:700 20px/1.2 "Barlow Condensed",sans-serif;white-space:nowrap}.hd time small{display:block;font:400 14px/1.3 Barlow,sans-serif;color:var(--soft)}
+.hd p{margin-top:3px}.hd .ico{margin-top:1px}
+.tag{display:inline-block;font-size:14px;font-weight:600;background:var(--fill);border-radius:6px;padding:4px 9px;margin-top:10px}.note{margin-top:8px}
+table{border-collapse:collapse;width:100%;margin-top:10px;table-layout:fixed}
+th{font-size:13px;font-weight:500;color:var(--soft);text-align:left;vertical-align:bottom;line-height:1.25;padding:0 0 5px}
+td{border-top:1px solid var(--line);padding:0;height:46px;vertical-align:middle}
+td a,td>span{display:block;padding:7px 8px 7px 0;font-weight:500;line-height:1.3;overflow-wrap:break-word}td small{display:inline-block;width:100%;font-size:14px;font-weight:400;color:var(--soft)}
+.p{width:84px;text-align:right}td.p a{padding-block:13px}td.p a,td.p>span{padding-right:0;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+@media(min-width:600px){.p{width:130px}}
+.more{width:100%;margin-top:10px}
+.empty{font-size:17px}.tip h3{font-size:22px}.tip ul{list-style:none;margin:6px 0 0;padding:0}.tip li{border-top:1px solid var(--line);padding:6px 0;min-height:46px;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.tip li:first-child{border:0}.tip li button{padding:0;background:none;text-decoration:underline;text-underline-offset:3px}
+</style>
+<style>
+.intro{max-width:66ch;margin:2px 2px 14px;font-size:16px}
+.cols{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));align-items:start}
+.cols h3{font-size:23px}.rows{list-style:none;margin:10px 0 0;padding:0}
+.rows li{border-top:1px solid var(--line);min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:500;line-height:1.3}.rows li>:first-child{padding:12px 0;flex:1}.cols h3 a{display:inline-block;padding:9px 0;margin:-9px 0}.rows .n{font-weight:600;flex:none}
+#v-quellen h2{font-size:26px;margin:22px 2px 10px}#v-quellen h2:first-of-type{margin-top:0}
+#v-quellen .card p{margin-top:4px}
+</style>
+<style>
+#dtop h2{font-size:clamp(30px,8.4vw,40px)}#dtop>p{margin-top:4px;max-width:66ch}
+.chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:12px -3px 0;padding:3px}.chips button{flex:none;padding:0 12px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.chips button:disabled{opacity:.45;cursor:default}
+#dtyp,#dsh,#dsz{margin-top:6px}.dex{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:6px;font-size:15px}.dex input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--tape)}
+#deals,#dnone{margin-top:12px}#deals .hd{grid-template-columns:minmax(0,1fr) auto}
+td.p span s,td small.pp{display:block;width:auto;font-size:13px;font-weight:400;color:var(--soft);white-space:normal}#deals s{display:block;font-size:14px;font-weight:400;color:var(--soft)}#deals td{height:56px}#deals td.p>span{padding-block:7px;line-height:1.3}
+#deals .pc{width:74px;text-align:right}#deals .pc b{font:700 21px/1 "Barlow Condensed",sans-serif;color:var(--link);white-space:nowrap}
+#deals .p{width:86px}#deals .new{color:var(--link);font-weight:600}
+#dnone li{display:block;padding:12px 0}#dnone li>:first-child{display:inline;padding:0;font-weight:600}#dnone li p{margin-top:2px;font-weight:400}
+</style>
+<style>
+#v-demnaechst .hd{grid-template-columns:38px minmax(0,1fr) auto}
+.upk{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.upk .tag{margin:0}.tag.soon{background:var(--tape);color:#fff}
+#upc-done{margin-top:22px}#upc-done h2,#v-demnaechst>h2{font-size:26px;margin:0 2px 10px}
+.rel .ann{margin-top:8px;font-size:15px}
+</style>
+<section id="v-demnaechst" hidden><p class="intro">Angekündigte Griffe, Makros und Volumen, die noch nicht regulär zu haben sind. Fast nie steht ein Termin dabei. Sobald ein Artikel erhältlich ist, wandert er zu den Neuheiten.</p><div id="upc" class="cols"></div><div id="upc-done"></div></section>
+<section id="v-angebote" hidden>
+ <div class="card" id="dtop"><h2 id="dhead">Angebote werden geladen</h2><p class="soft" id="dsub"></p>
+  <div class="chips" id="dkind" role="group" aria-label="Art des Angebots"></div><div class="chips" id="dtyp" role="group" aria-label="Art des Artikels"></div><div class="chips" id="dsh" role="group" aria-label="Griffart"></div><div class="chips" id="dsz" role="group" aria-label="Größe"></div><label class="ck dex" for="dex"><input id="dex" type="checkbox">Geschätzte Griffarten und Größen einbeziehen</label></div>
+ <div id="deals" class="cols"></div><div id="dnone" class="cols"></div>
+</section>
+<style>
+#v-bestand{display:grid;gap:12px}
+#ivtop h2{font-size:clamp(30px,8.4vw,40px)}#ivtop>p{margin-top:4px;max-width:66ch}
+#ivadd{margin-top:12px;background:var(--tape);color:#fff;width:100%}
+.ivbars{display:grid;gap:6px;margin-top:14px}.ivbar{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:15px}
+.ivbar i{display:block;height:12px;border-radius:6px;background:var(--tape);min-width:4px}.ivbar b{text-align:right;font-weight:600}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;box-shadow:inset 0 0 0 1px #0004;flex:none}.sw.x{background:none;box-shadow:inset 0 0 0 1.5px var(--soft)}
+#ivfilt{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#ivfilt .chips{margin:0;flex:1 1 100%}#ivfilt select{flex:1}
+#ivform{display:grid;gap:12px}#ivform h3{font-size:24px}
+#ivform label{font-weight:600;font-size:15px;display:grid;gap:5px}#ivform input,#ivform select,#ivform textarea{font-weight:400}
+#ivform textarea{width:100%;min-height:70px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--fill);padding:8px 12px}
+.ivg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+#ivform .chips{margin:0}#ivform .chips button{background:var(--fill)}#ivform .chips button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.ivact{display:flex;gap:8px;flex-wrap:wrap}.ivact button{flex:1 1 120px}#ivsave{background:var(--tape);color:#fff}#ivdel.arm{background:#b3261e;color:#fff}
+#ivmsg{font-size:15px}#ivmsg.err{color:var(--link)}#ivhint{font-size:14px}
+#ivlist{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));align-items:start}
+#ivlist h3{font-size:24px}.gray{filter:grayscale(1)}
+.ivph{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.ivph:empty{display:none}.ivph figure{position:relative;margin:0;width:96px;height:96px}
+.ivph img{width:100%;height:100%;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--fill)}
+.ivph .rm{position:absolute;top:-6px;right:-6px;width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;background:var(--ink);color:var(--card);font-size:20px;line-height:1}
+#ivform .ivup{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;margin-top:8px;border-radius:8px;background:var(--fill);font-weight:600;cursor:pointer}
+.ivup input{position:absolute;width:1px;height:1px;opacity:0}.ivup:focus-within{outline:3px solid #1f74f0;outline-offset:2px}
+.ivth{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none;background:var(--fill)}.ivrow{gap:12px}.ivrow>span{flex:1}
+#ivbox{position:fixed;inset:0;z-index:20;background:#000d;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px}
+#ivbox img{max-width:100%;max-height:calc(100vh - 100px);border-radius:8px}#ivbox button{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;background:#fff;color:#000}.ivrow{width:100%;justify-content:space-between;text-align:left;background:none;border-top:1px solid var(--line);border-radius:0;padding:8px 0;min-height:52px;font-weight:500}
+.ivrow:first-of-type{border-top:0}.ivrow>span{display:grid;gap:2px}.ivrow small{font-size:14px;font-weight:400;color:var(--soft)}.ivrow b{flex:none;font-variant-numeric:tabular-nums}
+.ivdeal{margin-top:8px;padding:0;background:none;min-height:44px;color:var(--link);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+</style>
+<style>
+#ivauth{display:grid;gap:10px;margin-bottom:12px}#ivauth h2{font-size:clamp(30px,8.4vw,40px)}#ivauth form{display:flex;gap:8px;flex-wrap:wrap}#ivauth input{flex:1 1 220px}#ivauth .who{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+</style>
+<section id="v-bestand" hidden>
+ <div class="card" id="ivauth" hidden></div>
+ <div class="card" id="ivtop"><h2 id="ivhead">Unser Bestand</h2><p class="soft" id="ivsub">Wird geladen.</p><div class="ivbars" id="ivbars"></div><button id="ivadd">Set erfassen</button></div>
+ <form class="card" id="ivform" hidden autocomplete="off">
+  <h3 id="ivftitle">Set erfassen</h3>
+  <div class="ivg"><label for="iv-brand">Hersteller<input id="iv-brand" list="ivb" required placeholder="z. B. VirginGrip"></label>
+  <label for="iv-series">Serie oder Set<input id="iv-series" list="ivs" required placeholder="z. B. Meteora Jugs"></label></div>
+  <p class="soft" id="ivhint" hidden></p>
+  <div class="ivg"><label for="iv-color">Farbe<input id="iv-color" list="ivc" placeholder="z. B. rot"></label>
+  <label for="iv-pieces">Anzahl<input id="iv-pieces" type="number" min="1" step="1" inputmode="numeric" placeholder="Stück"></label>
+  <label for="iv-type">Art<select id="iv-type"><option value="griffe">Griffe</option><option value="macro">Makros</option><option value="volumen">Volumen</option></select></label>
+  <label for="iv-mat">Material<select id="iv-mat"><option value="">–</option><option>PE</option><option>PU</option><option>Dual-Tex</option><option>Holz</option><option>GFK</option></select></label></div>
+  <div><b class="soft">Griffart</b><div class="chips" id="iv-sh" role="group" aria-label="Griffart"></div></div>
+  <div id="iv-szw"><b class="soft">Größe</b><div class="chips" id="iv-sz" role="group" aria-label="Größe"></div></div>
+  <div class="ivg"><label for="iv-loc">Standort<input id="iv-loc" list="ivl" placeholder="z. B. Boulderraum, Lager"></label>
+  <label for="iv-cond">Zustand<select id="iv-cond"><option value="gut">gut</option><option value="reinigen">reinigen</option><option value="beschädigt">beschädigt</option><option value="ausgemustert">ausgemustert</option></select></label>
+  <label for="iv-bought">Gekauft<input id="iv-bought" type="month"></label>
+  <label for="iv-price">Preis netto für das Set<input id="iv-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="€"></label></div>
+  <div><b class="soft">Fotos</b><div class="ivph" id="ivph"></div><label class="ivup" for="iv-file" id="ivuplab"><input id="iv-file" type="file" accept="image/*" multiple>Fotos hinzufügen</label><p class="soft" id="ivpmsg" role="status"></p></div>
+  <label for="iv-note">Notiz<textarea id="iv-note" maxlength="500"></textarea></label>
+  <p id="ivmsg" role="status"></p>
+  <div class="ivact"><button type="submit" id="ivsave">Speichern</button><button type="button" id="ivcancel">Abbrechen</button><button type="button" id="ivdel" hidden>Löschen</button></div>
+ </form>
+ <div id="ivfilt"></div>
+ <div id="ivlist"></div>
+ <div id="ivbox" hidden role="dialog" aria-label="Foto"><img alt="" class="gray"><button type="button" id="ivboxx">Schließen</button></div><datalist id="ivb"></datalist><datalist id="ivs"></datalist><datalist id="ivc"></datalist><datalist id="ivl"></datalist>
+</section>
+<section id="v-ohne-datum" hidden><p class="intro">Diese Shops markieren Neuheiten oder sortieren danach, nennen aber kein Erscheinungsdatum. Was hier steht, kann Tage oder Monate alt sein.</p><div id="open" class="cols"></div></section>
+<section id="v-quellen" hidden><div id="srcs"></div></section>
+</main>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),DAY=864e5,SPAN=60;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const link=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:`<span>${t}</span>`;
+const eur=v=>typeof v==='number'?v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:v%1?2:0,minimumFractionDigits:v%1?2:0}):'–';
+const loc=s=>{const[y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+let now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const tick=()=>{now=new Date();const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(+t===+today)return false;today=t;return true};
+const ago=s=>Math.round((today-loc(s))/DAY),agoT=n=>n<=0?'heute':n===1?'gestern':`vor ${n} Tagen`;
+const dm=s=>loc(s).toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+const KIND={import:'Massenimport, keine Neuerscheinung',angebot:'Set-Angebot aus vorhandenen Griffen',refurb:'Aufbereitete Ware'};
+const TYP=[['','Alle'],['griffe','Griffe'],['macro','Makros'],['volumen','Volumen']],DAYS=[5,7,14,30,60];
+const COL=['#e3342b','#1f74f0','#f0a800','#13a355','#8b46c8','#ff7a1a','var(--ink)','#e0218a','#0f9aa8','#ffffff'];
+const BLOB=['M4 15C3 5 14 1 23 4s14 9 11 18-14 13-22 10S5 24 4 15Z','M3 20C2 9 9 3 18 5s19 1 18 12-9 15-18 15S4 29 3 20Z','M6 10C12 2 26 2 32 10s4 18-6 21S8 33 4 25 2 15 6 10Z'];
+const short=p=>/Business Journal/.test(p)?'Fachpresse':p.replace(/ (Climbing( Holds)?|Holds)$/,'');
+const SH=[['','Alle Griffarten'],['leiste','Leisten'],['henkel','Henkel'],['sloper','Sloper'],['zange','Zangen'],['loch','Löcher'],['tritt','Tritte']],SZ=[['','Alle Größen'],['XS','XS'],['S','S'],['M','M'],['L','L'],['XL','XL'],['XXL','XXL+']],SHN=Object.fromEntries(SH),SZN=Object.fromEntries(SZ);
+const ise=(i,f)=>(i.est||[]).includes(f);
+const fit=(i,h=st.sh,z=st.sz)=>(!h||(i.shape||[]).includes(h)&&(st.ex||!ise(i,'shape')))&&(!z||i.type==='griffe'&&(i.size||[]).includes(z)&&(st.ex||!ise(i,'size')));
+const gap=i=>st.sh&&(!(i.shape||[]).length||!st.ex&&ise(i,'shape'))||st.sz&&i.type==='griffe'&&(!(i.size||[]).length||!st.ex&&ise(i,'size'));
+const gs=(t,i,f)=>t&&ise(i,f)?t+' (geschätzt)':t;
+const form=i=>[gs((i.shape||[]).map(k=>SHN[k]).filter(Boolean).join(' und '),i,'shape'),gs((i.size||[]).filter(k=>SZN[k]).map(k=>SZN[k]).join(', '),i,'size')].filter(Boolean).join(', ');
+const tip=i=>i.estNote?` title="${esc('Geschätzt: '+i.estNote)}"`:'';
+let VAT={};
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}};
+const vk=u=>{const t=VAT[host(u)];if(!t||!['netto','brutto','keine'].includes(t.basis))return{n:1,b:1,tag:'unklar',note:t?.note||'Der Shop sagt nicht, ob die Preise Steuer enthalten.'};const q=1+(+t.rate||0)/100;return t.basis==='netto'?{n:1,b:q,tag:'netto',note:t.note}:t.basis==='brutto'?{n:1/q,b:1,tag:'brutto',note:t.note}:{n:1,b:1,tag:'keine',note:t.note}};
+const money=(i,u,f)=>{if(typeof i.price!=='number')return'–';const k=vk(i.url||u),ab=i.from||/ab-Preis/.test(i.info||'')?'ab ':'',n=i.price*k.n;
+ return`<span title="${esc(k.note||'')}">${ab}${f(n)}${i.old>i.price?`<s>${f(i.old*k.n)}</s>`:''}<small class="pp">${k.tag==='unklar'?'Steuer unklar':k.tag==='keine'?'ohne USt':ab+f(i.price*k.b)+' brutto'}</small>${+i.pieces>1?`<small class="pp">${ab}${f(n/i.pieces)} je ${i.type==='griffe'?'Griff':'Stück'}</small>`:''}</span>`};
+const r2=v=>typeof v==='number'?Math.round(v*100)/100:'';
+const netOf=(i,u)=>typeof i.price==='number'?i.price*vk(i.url||u).n:null,grossOf=(i,u)=>{const k=vk(i.url||u);return typeof i.price==='number'&&k.tag!=='unklar'?i.price*k.b:null};
+const per=(i,f)=>typeof i.price==='number'&&+i.pieces>1?`<small class="pp">${i.from||/ab-Preis/.test(i.info||'')?'ab ':''}${f(i.price/i.pieces)} je ${i.type==='griffe'?'Griff':'Stück'}</small>`:'';
+const DK=[['','Alle'],['rabatt','Rabatt'],['bware','B-Ware'],['gebraucht','Aufbereitet'],['restposten','Restposten']],DKN=Object.fromEntries(DK);
+let st={d:7,q:'',typ:'',por:'',all:false,dk:'',dt:'',sh:'',sz:'',ex:true,ic:'',il:''},rel=[],src=[],upc=[],deals=null,dealErr=false,meta=null,ready=false,view='neuheiten',lanes=[];const openSet=new Set();
+try{const s=JSON.parse(localStorage.griffradar||'{}');for(const k of['d','typ','por','all','dk','dt','sh','sz','ex','ic','il'])if(typeof s[k]===typeof st[k])st[k]=s[k]}catch{}
+if(!DAYS.includes(st.d))st.d=7;if(!(st.dk in DKN))st.dk='';if(!(st.sh in SHN))st.sh='';if(!(st.sz in SZN))st.sz='';if(!TYP.some(t=>t[0]===st.dt))st.dt='';
+const save=()=>{try{localStorage.griffradar=JSON.stringify({...st,q:''})}catch{}};
+const svg=(k,j,s,out)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 38 36" aria-hidden="true"><path d="${BLOB[(k+j)%3]}" style="fill:${out?'none':COL[k%10]}" stroke="${out?'currentColor':'#0005'}" stroke-width="${out?2.5:1}" ${out?'stroke-dasharray="4 4"':''}/><circle cx="19" cy="18" r="3.6" fill="${out?'none':'#00000059'}" stroke="${out?'currentColor':'#ffffff80'}" stroke-width="1.2"/></svg>`;
+
+const dated=()=>rel.filter(r=>r.date);
+const its=(r,h=st.sh,z=st.sz)=>(r.items||[]).filter(i=>(!st.typ||i.type===st.typ)&&fit(i,h,z));
+const has=a=>!st.q||a.join(' ').toLowerCase().includes(st.q.toLowerCase());
+const hit=r=>(st.all||!KIND[r.kind])&&(!st.por||r.portal===st.por)&&(!(st.typ||st.sh||st.sz)||its(r).length)&&has([r.brand,r.series,r.portal,r.de,r.note,...(r.items||[]).map(i=>i.name+' '+form(i))]);
+const hitAll=r=>{const a=st.all;st.all=true;const h=hit(r);st.all=a;return h};
+const inWin=r=>ago(r.date)<st.d,num=r=>its(r).length||r.count||1;
+const colOf=r=>{const k=lanes.indexOf(r.portal);return k<0?6:k};
+
+function drawWall(){
+ const R=dated().filter(r=>ago(r.date)<SPAN).sort((a,b)=>b.date.localeCompare(a.date));
+ lanes=[...new Set(R.map(r=>r.portal))];
+ const W=$('wall').clientWidth;if(!W)return;
+ const w=W-parseFloat(getComputedStyle($('wall')).getPropertyValue('--l'))-36,x=n=>(1-n/(SPAN-1))*w;
+ $('wall').innerHTML=lanes.map((p,k)=>{
+  const G=[];for(const r of R.filter(r=>r.portal===p)){const px=x(ago(r.date)),g=G.at(-1);if(g&&g.x-px<34)g.r.push(r);else G.push({x:px,r:[r]})}
+  return`<div class="lane"><span title="${esc(p)}">${esc(short(p))}</span><div class="track"><i class="win" style="left:${Math.max(-14,x(st.d-1)-14)}px"></i>${G.map((g,j)=>{
+   const m=g.r.reduce((s,r)=>s+(r.kind==='import'?4:(r.items||[]).length),0),s=Math.min(38,20+Math.sqrt(m)*4),c=(g.x+x(ago(g.r.at(-1).date)))/2;
+   const t=g.r.length>1?`${p}: ${g.r.length} Einträge, ${dm(g.r.at(-1).date)} bis ${dm(g.r[0].date)}`:`${g.r[0].brand} ${g.r[0].series}, ${agoT(ago(g.r[0].date))}`;
+   return`<button class="hold${g.r.some(r=>hit(r)||KIND[r.kind]&&!st.q&&!st.typ&&!st.por)?'':' dim'}" data-hold="${esc(g.r.map(r=>r.id).join(' '))}" style="left:${c}px" title="${esc(t)}" aria-label="${esc(t)}">${svg(k,j,s,g.r.every(r=>KIND[r.kind]))}${g.r.length>1?`<b>${g.r.length}</b>`:''}</button>`}).join('')}</div></div>`}).join('')+
+ (lanes.length?`<div class="lane axis"><span></span><div class="track">${[56,42,28,14,0].map(n=>`<i style="left:${x(n)}px">${n?new Date(today.getFullYear(),today.getMonth(),today.getDate()-n).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):'heute'}</i>`).join('')}</div></div>`:'');
+}
+function card(r){
+ const I=its(r),open=openSet.has(r.id),long=I.length>6,show=long&&!open?I.slice(0,4):I,off=I.some(i=>i.offer),pr=I.some(i=>typeof i.price==='number');
+ return`<article class="card rel${KIND[r.kind]?' aux':''}" style="--c:${COL[colOf(r)%10]}" id="r-${esc(r.id)}"><div class="hd">${svg(colOf(r),0,38,!!KIND[r.kind])}<div><h3>${esc(r.brand)} ${esc(r.series)}</h3></div><time datetime="${esc(r.date)}">${dm(r.date)}<small>${agoT(ago(r.date))}</small></time></div>
+ <p class="soft note">${r.dateKind==='gemeldet'?'Gemeldet von':'Gefunden bei'} ${link(r.portalUrl,esc(r.portal)).replace(/<\/?span>/g,'')}${r.de?`. Bezug in Deutschland: ${esc(r.de)}`:''}</p>
+ ${KIND[r.kind]?`<span class="tag">${KIND[r.kind]}</span>`:''}${okD(r.announced)?`<p class="soft ann">Angekündigt seit ${dm(r.announced)}, unter „Demnächst“ beobachtet.</p>`:''}${r.note?`<p class="soft note">${esc(r.note)}</p>`:''}
+ ${show.length?`<table><thead><tr><th>${I.length===1?'Artikel':I.length+' Artikel'}</th>${pr?`<th class="p">Preis netto</th>`:''}${off?`<th class="p">${esc(r.offerLabel||'Vertrieb')}</th>`:''}</tr></thead><tbody>${show.map(i=>`<tr><td>${link(i.url,esc(i.name)+((i.pieces||form(i))?`<small${tip(i)}>${esc([i.pieces?i.pieces+' Teile':'',form(i)].filter(Boolean).join(', '))}</small>`:''))}</td>${pr?`<td class="p">${money(i,r.portalUrl,eur)}</td>`:''}${off?`<td class="p">${i.offer?link(i.offer.url,eur(i.offer.price)):'<span>–</span>'}</td>`:''}</tr>`).join('')}</tbody></table>`:''}
+ ${long?`<button class="more" data-more="${esc(r.id)}">${open?'Weniger zeigen':`Alle ${I.length} Artikel zeigen`}</button>`:''}</article>`;
+}
+const mon=(v,c)=>typeof v!=='number'?'–':c&&/^[A-Z]{3}$/.test(c)&&c!=='EUR'?v.toLocaleString('de-DE',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}):eur(v);
+const pct=i=>typeof i.pct==='number'?i.pct:i.old>i.price?Math.round((1-i.price/i.old)*100):0;
+const dHit=(s,i,k=st.dk,t=st.dt,h=st.sh,z=st.sz)=>(!k||i.kind===k)&&(!t||i.type===t)&&fit(i,h,z)&&has([s.portal,s.de,i.brand,i.name,DKN[i.kind],form(i)]);
+const dAll=()=>(deals||[]).flatMap(s=>(s.items||[]).map(i=>({s,i})));
+function drawDeals(){
+ if(!deals){$('dhead').textContent=dealErr?'Angebote nicht verfügbar':'Angebote werden geladen';$('dsub').textContent=dealErr?'Bitte die Seite neu öffnen.':'';return}
+ const A=dAll(),V=A.filter(x=>dHit(x.s,x.i)),shops=new Set(V.map(x=>x.s.id)).size,first=A.map(x=>x.i.seen||'9').sort()[0],last=deals.map(s=>s.checked||'').sort().at(-1);
+ $('dhead').textContent=V.length?`${V.length} ${V.length===1?'Angebot':'Angebote'} in ${shops} ${shops===1?'Shop':'Shops'}`:'Keine Angebote für diese Auswahl';
+ const dm2=(st.sh||st.sz)?A.filter(x=>dHit(x.s,x.i,st.dk,st.dt,'','')&&gap(x.i)).length:0;
+ $('dsub').textContent=(dm2?`${dm2} ohne gesicherte Angabe zu Griffart oder Größe ausgeblendet. `:'')+(last?`Zuletzt geprüft am ${dm(last)} Preise und Verfügbarkeit können sich seitdem geändert haben.`:'Noch keine Prüfung gelaufen.');
+ const chips=(L,cur,a,n)=>L.map(([k,t])=>{const c=n(k);return`<button data-${a}="${k}" aria-pressed="${k===cur}"${c||k===cur||!k?'':' disabled'}>${t} <span class="n">${c}</span></button>`}).join('');
+ $('dkind').innerHTML=chips(DK,st.dk,'dk',k=>A.filter(x=>dHit(x.s,x.i,k)).length);
+ $('dtyp').innerHTML=chips(TYP,st.dt,'dt',t=>A.filter(x=>dHit(x.s,x.i,st.dk,t)).length);
+ $('dsh').innerHTML=chips(SH,st.sh,'sh',h=>A.filter(x=>dHit(x.s,x.i,st.dk,st.dt,h)).length);
+ $('dsz').innerHTML=chips(SZ,st.sz,'sz',z=>A.filter(x=>dHit(x.s,x.i,st.dk,st.dt,st.sh,z)).length);
+ const G=deals.map(s=>({s,I:(s.items||[]).filter(i=>dHit(s,i)).sort((a,b)=>pct(b)-pct(a))})).filter(g=>g.I.length).sort((a,b)=>pct(b.I[0])-pct(a.I[0]));
+ $('deals').innerHTML=G.map(({s,I})=>{const k='deal:'+s.id,open=openSet.has(k),long=I.length>7,S=long&&!open?I.slice(0,5):I;
+  return`<article class="card" id="r-${esc(k)}"><div class="hd"><h3>${link(s.portalUrl,esc(s.portal))}</h3><time datetime="${esc(s.checked)}">${s.checked?dm(s.checked):''}<small>geprüft</small></time></div>
+  ${(()=>{const h=hState(s.health);return h.l==='bad'||h.l==='warn'?hLine(h):''})()}${s.note?`<p class="soft note">${esc(s.note)}</p>`:''}${s.ship?`<p class="soft note"><b>Versand nach Deutschland:</b> ${esc(s.ship)}</p>`:''}<table><thead><tr><th>${I.length===1?'Artikel':I.length+' Artikel'}</th><th class="p">Preis netto</th><th class="pc">Rabatt</th></tr></thead><tbody>${S.map(i=>`<tr><td>${link(i.url,`${esc(i.brand?i.brand+' ':'')}${esc(i.name)}<small${tip(i)}>${esc([DKN[i.kind],form(i),i.info].filter(Boolean).join(', '))}${i.seen>first&&ago(i.seen)<14?` <span class="new">neu seit ${dm(i.seen)}</span>`:''}</small>`)}</td><td class="p">${money(i,s.portalUrl,v=>mon(v,s.cur))}</td><td class="pc">${pct(i)?`<b>−${pct(i)} %</b>`:'–'}</td></tr>`).join('')}</tbody></table>
+  ${long?`<button class="more" data-more="${esc(k)}">${open?'Weniger zeigen':`Alle ${I.length} Artikel zeigen`}</button>`:''}</article>`}).join('');
+ const N=deals.filter(s=>!(s.items||[]).length&&has([s.portal,s.note])).sort((a,b)=>a.portal.localeCompare(b.portal));
+ $('dnone').innerHTML=[['Geprüft, nichts gefunden',s=>s.state!=='offen'],['Nicht geprüft',s=>s.state==='offen']].map(([h,f])=>{const L=N.filter(f);return L.length?`<article class="card"><h3>${h}</h3><ul class="rows">${L.map(s=>`<li id="r-deal:${esc(s.id)}">${link(s.portalUrl,esc(s.portal))}${(()=>{const h=hState(s.health);return h.l==='bad'||h.l==='warn'?hLine(h):''})()}<p class="soft">${esc(s.note)}</p></li>`).join('')}</ul></article>`:''}).join('');
+}
+const SWC={rot:'#e3342b',blau:'#1f74f0',gelb:'#f5c400',grün:'#13a355',orange:'#ff7a1a',pink:'#e0218a',rosa:'#f49ac1',lila:'#8b46c8',violett:'#8b46c8',schwarz:'#16181a',weiß:'#ffffff',grau:'#8a9094',türkis:'#0f9aa8',braun:'#8b5a2b',beige:'#d9c7a7',natur:'#d9c7a7','neon-gelb':'#e6ff00','neon-grün':'#39ff14','neon-orange':'#ff6a00','neon-pink':'#ff2fa8'};
+const swc=c=>{const k=String(c||'').toLowerCase().trim();return SWC[k]||SWC[k.split(/[\s/,-]+/)[0]]||null};
+const sw=c=>{const v=swc(c);return v?`<span class="sw" style="background:${v}"></span>`:'<span class="sw x"></span>'};
+let inv=null,invErr=false,DBR=null,ivEdit=null,ivF={sh:[],sz:[]},ivArm=false,ivBusy=false,ivLast=null,canW=false;
+st.ic=st.ic||'';st.il=st.il||'';
+const ivAll=()=>(inv||[]).filter(i=>has([i.brand,i.series,i.color,i.loc,i.note,i.material,i.cond,form(i)]));
+const ivHit=i=>(!st.ic||String(i.color||'').toLowerCase()===st.ic)&&(!st.il||(i.loc||'')===st.il);
+const known=()=>{const L=[];for(const r of [...rel,...undAll()])for(const i of r.items||[])L.push({brand:r.brand,i});for(const d of deals||[])for(const i of d.items||[])L.push({brand:i.brand||d.portal,i});return L};
+function ivChips(){$('iv-szw').hidden=$('iv-type').value!=='griffe';for(const[k,L]of[['sh',SH],['sz',SZ]])$('iv-'+k).innerHTML=L.filter(x=>x[0]).map(([v,t])=>`<button type="button" data-iv${k}="${v}" aria-pressed="${ivF[k].includes(v)}"${canW?'':' disabled'}>${t}</button>`).join('')}
+function ivLists(){
+ const K=known(),B=[...new Set([...(inv||[]).map(i=>i.brand),...rel.map(r=>r.brand),...K.map(x=>x.brand)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $('ivb').innerHTML=B.map(b=>`<option value="${esc(b)}"></option>`).join('');
+ const b=$('iv-brand').value.trim().toLowerCase(),S=[...new Set([...(inv||[]).filter(i=>!b||String(i.brand).toLowerCase()===b).map(i=>i.series),...K.filter(x=>!b||String(x.brand).toLowerCase()===b).map(x=>x.i.name)].filter(Boolean))].slice(0,300);
+ $('ivs').innerHTML=S.map(v=>`<option value="${esc(v)}"></option>`).join('');
+ $('ivc').innerHTML=[...new Set([...Object.keys(SWC),...(inv||[]).map(i=>i.color).filter(Boolean)])].map(v=>`<option value="${esc(v)}"></option>`).join('');
+ $('ivl').innerHTML=[...new Set((inv||[]).map(i=>i.loc).filter(Boolean))].map(v=>`<option value="${esc(v)}"></option>`).join('');
+}
+let AST=null,ivNew=new Set(),ivOrig=[],ivDelT=null;
+const okId=x=>/^[0-9a-f]{32}$/.test(String(x||''));
+const blob=x=>PH[x]||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+function drawPh(){
+ $('ivph').innerHTML=ivF.ph.filter(okId).map(x=>`<figure><img class="gray" src="${blob(x)}" alt="Foto des Sets, antippen für Großansicht" loading="lazy" data-ivbig="${x}" tabindex="0">${AST&&canW?`<button type="button" class="rm" data-ivrm="${x}" aria-label="Foto entfernen">×</button>`:''}</figure>`).join('');
+ $('ivuplab').hidden=!AST||!canW||ivF.ph.length>=6;
+}
+async function shrink(f){
+ const bm=await createImageBitmap(f,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(f)),k=Math.min(1,1600/Math.max(bm.width,bm.height));
+ if(k===1&&f.type==='image/jpeg'&&f.size<900000)return f;
+ const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85));
+}
+async function ivPick(files){
+ if(!AST)return;const L=[...files].slice(0,Math.max(0,6-ivF.ph.length));if(!L.length){$('ivpmsg').textContent='Höchstens 6 Fotos je Set.';return}
+ for(const [n,f] of L.entries()){
+  $('ivpmsg').textContent=L.length>1?`Foto ${n+1} von ${L.length} wird hochgeladen …`:'Foto wird hochgeladen …';
+  let b=f;try{b=await shrink(f)}catch{}
+  try{const res=await AST.upload(b);ivF.ph.push(res.id);ivNew.add(res.id);drawPh()}
+  catch(e){$('ivpmsg').textContent=e?.code==='unsupported_type'?(e.message||'Dieses Dateiformat wird nicht angenommen.'):e?.code==='quota_exceeded'?'Der Speicher für Fotos ist voll.':e?.code==='not_granted'?'Fotos hochladen dürfen nur Personen, die bearbeiten können.':'Das Foto konnte nicht hochgeladen werden.';return}
+ }
+ $('ivpmsg').textContent='Die Fotos werden beim Speichern übernommen.';
+}
+const dropAssets=L=>{for(const x of L)if(okId(x))AST?.delete(x).catch(()=>{})};
+function ivCancel(){dropAssets([...ivNew]);ivNew=new Set();ivClose()}
+function ivOpen(it){
+ ivEdit=it||null;ivArm=false;ivF={sh:[...(it?.shape||[])],sz:[...(it?.size||[])],ph:[...(it?.photos||[])].filter(okId)};ivOrig=[...ivF.ph];ivNew=new Set();$('ivpmsg').textContent='';$('iv-file').value='';drawPh();
+ const f={brand:'',series:'',color:'',pieces:'',type:'griffe',material:'',loc:'',cond:'gut',bought:'',price:'',note:'',...(it||{})};
+ for(const k of['brand','series','color','pieces','type','loc','cond','bought','price','note'])$('iv-'+k).value=f[k]??'';$('iv-mat').value=f.material||'';
+ $('ivftitle').textContent=!canW?'Set ansehen':it?'Set bearbeiten':'Set erfassen';
+ for(const e of $('ivform').querySelectorAll('input,select,textarea'))e.disabled=!canW;$('ivsave').hidden=!canW;$('ivcancel').textContent=canW?'Abbrechen':'Schließen';$('ivdel').hidden=!it||!canW;$('ivdel').classList.remove('arm');$('ivdel').textContent='Löschen';
+ $('ivmsg').textContent='';$('ivmsg').className='';$('ivhint').hidden=true;$('ivform').hidden=false;$('ivadd').hidden=true;ivChips();ivLists();
+ $('ivform').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('iv-brand').focus({preventScroll:true});
+}
+function ivClose(){$('ivform').hidden=true;$('ivadd').hidden=!canW;ivEdit=null}
+function ivMatch(){
+ const b=$('iv-brand').value.trim().toLowerCase(),n=$('iv-series').value.trim().toLowerCase();if(!n)return;
+ const m=known().find(x=>String(x.i.name).toLowerCase()===n&&(!b||String(x.brand).toLowerCase()===b));
+ if(!m){$('ivhint').hidden=true;return}
+ const i=m.i,done=[];
+ if(!ivF.sh.length&&i.shape?.length){ivF.sh=[...i.shape];done.push('Griffart')}
+ if(!ivF.sz.length&&i.size?.length){ivF.sz=[...i.size];done.push('Größe')}
+ if(!$('iv-pieces').value&&+i.pieces>0){$('iv-pieces').value=i.pieces;done.push('Anzahl')}
+ if(i.type)$('iv-type').value=i.type;if(!$('iv-brand').value&&m.brand){$('iv-brand').value=m.brand}
+ ivChips();if(done.length){$('ivhint').textContent=`${done.join(', ')} aus dem Griffradar übernommen${(i.est||[]).length?', teils geschätzt':''}. Bitte prüfen.`;$('ivhint').hidden=false}
+}
+async function ivSave(e){
+ e.preventDefault();if(ivBusy)return;
+ const v=k=>$('iv-'+k).value.trim(),brand=v('brand'),series=v('series');
+ if(!brand||!series){$('ivmsg').textContent='Bitte Hersteller und Serie angeben.';$('ivmsg').className='err';return}
+ const pc=parseInt(v('pieces'),10),pr=parseFloat(v('price').replace(',','.'));
+ const d={brand,series,color:v('color'),pieces:pc>0?pc:null,type:$('iv-type').value,material:$('iv-mat').value,shape:ivF.sh,size:$('iv-type').value==='griffe'?ivF.sz:[],loc:v('loc'),cond:$('iv-cond').value,bought:v('bought'),price:pr>=0?Math.round(pr*100)/100:null,note:v('note'),photos:ivF.ph.filter(okId),updated:new Date().toISOString()};
+ if(!DBR){$('ivmsg').textContent='Die Datenbank ist hier nicht verfügbar.';$('ivmsg').className='err';return}
+ ivBusy=true;$('ivsave').disabled=true;$('ivmsg').className='';$('ivmsg').textContent='Wird gespeichert …';
+ try{if(ivEdit)await DBR.doc('inventory/'+ivEdit.id).set({...d,created:ivEdit.created||d.updated});else await DBR.collection('inventory').add({...d,created:d.updated});dropAssets(ivOrig.filter(x=>!d.photos.includes(x)));ivNew=new Set();ivClose();$('ivsub').dataset.flash='Gespeichert.';$('ivsub').dataset.until=Date.now()+4000;setTimeout(drawInv,4100)}
+ catch(err){$('ivmsg').className='err';$('ivmsg').textContent=err?.code==='quota_exceeded'?'Die Datenbank ist voll.':err?.code==='invalid_argument'?'Die Eingaben konnten nicht gespeichert werden.':'Speichern hat nicht geklappt. Vielleicht fehlt dir die Berechtigung zum Bearbeiten.'}
+ finally{ivBusy=false;$('ivsave').disabled=false;drawInv()}
+}
+async function ivDelete(){
+ if(!ivEdit||ivBusy)return;if(!ivArm){ivArm=true;$('ivdel').classList.add('arm');$('ivdel').textContent='Wirklich löschen?';return}
+ ivBusy=true;const it=ivEdit;
+ try{await DBR.doc('inventory/'+it.id).delete();if(ivLast&&ivDelT){clearTimeout(ivDelT);dropAssets(ivLast.photos||[])}ivLast=it;dropAssets([...ivNew]);ivNew=new Set();ivClose();ivDelT=setTimeout(()=>{dropAssets(it.photos||[]);if(ivLast===it){ivLast=null;drawInv()}ivDelT=null},60000)}catch{$('ivmsg').className='err';$('ivmsg').textContent='Löschen hat nicht geklappt.'}
+ finally{ivBusy=false;drawInv()}
+}
+async function ivUndo(){const it=ivLast;if(!it||!DBR)return;ivLast=null;clearTimeout(ivDelT);ivDelT=null;const{id,...d}=it;try{await DBR.doc('inventory/'+id).set(d)}catch{ivLast=it}drawInv()}
+function drawInv(){
+ if(!inv){$('ivhead').textContent='Unser Bestand';$('ivsub').textContent=invErr?'Der Bestand konnte nicht geladen werden. Bitte die Seite neu öffnen.':'Wird geladen.';return}
+ const A=ivAll(),V=A.filter(ivHit),pcs=a=>a.reduce((n,i)=>n+(+i.pieces||0),0),brands=new Set(V.map(i=>i.brand));
+ $('ivhead').textContent=inv.length?`${pcs(V).toLocaleString('de-DE')} ${V.some(i=>i.type==='griffe')||!V.length?'Griffe':'Teile'} in ${V.length} ${V.length===1?'Set':'Sets'}`:'Noch nichts erfasst';
+ const fl=Date.now()<(+$('ivsub').dataset.until||0)?$('ivsub').dataset.flash:'';
+ $('ivsub').innerHTML=esc(inv.length?`${fl?fl+' ':''}Von ${brands.size} ${brands.size===1?'Hersteller':'Herstellern'}${V.length<inv.length?`, gefiltert aus ${inv.length} Sets`:''}.`:'Erfasse eure Sets mit Hersteller, Serie, Farbe, Anzahl und Standort. Griffart, Größe und Stückzahl übernimmt die Seite, wenn das Set im Griffradar steht.')+(ivLast?` <button type="button" class="ivdeal" id="ivundo">Löschen rückgängig</button>`:'');
+ const G=SH.filter(x=>x[0]).map(([k,t])=>[t,pcs(V.filter(i=>(i.shape||[]).includes(k)))]).filter(x=>x[1]),mx=Math.max(1,...G.map(x=>x[1]));
+ $('ivbars').innerHTML=G.length?G.map(([t,n])=>`<div class="ivbar"><span>${t}</span><i style="width:${n/mx*100}%"></i><b>${n}</b></div>`).join(''):'';
+ const C=[...new Set(A.map(i=>String(i.color||'').toLowerCase()).filter(Boolean))].sort(),Lo=[...new Set(A.map(i=>i.loc).filter(Boolean))].sort();
+ if(st.ic&&!C.includes(st.ic))st.ic='';if(st.il&&!Lo.includes(st.il))st.il='';
+ $('ivfilt').innerHTML=(C.length>1?`<div class="chips" role="group" aria-label="Farbe"><button data-ic="" aria-pressed="${!st.ic}">Alle Farben</button>${C.map(c=>`<button data-ic="${esc(c)}" aria-pressed="${st.ic===c}">${sw(c)}${esc(c)} <span class="n">${pcs(A.filter(i=>String(i.color||'').toLowerCase()===c))}</span></button>`).join('')}</div>`:'')+(Lo.length>1?`<select id="ivloc" aria-label="Standort"><option value="">Alle Standorte</option>${Lo.map(l=>`<option${st.il===l?' selected':''}>${esc(l)}</option>`).join('')}</select>`:'');
+ const by={};for(const i of V)(by[i.brand]||=[]).push(i);
+ const D=dAll();
+ $('ivlist').innerHTML=Object.keys(by).sort((a,b)=>a.localeCompare(b)).map(b=>{const L=by[b].sort((x,y)=>String(x.series).localeCompare(y.series)),dn=D.filter(x=>String(x.i.brand||x.s.portal).toLowerCase()===b.toLowerCase()).length;
+  return`<article class="card"><div class="hd" style="grid-template-columns:minmax(0,1fr) auto"><h3>${esc(b)}</h3><time>${pcs(L)}<small>${L.length===1?'1 Set':L.length+' Sets'}</small></time></div>${L.map(i=>`<button class="ivrow" data-iv="${esc(i.id)}">${okId(i.photos?.[0])?`<img class="ivth gray" src="${blob(i.photos[0])}" alt="" loading="lazy">`:''}<span><span>${sw(i.color)}${esc(i.series)}</span><small>${esc([i.color,i.material,form(i),i.loc,i.cond&&i.cond!=='gut'?i.cond:''].filter(Boolean).join(', '))}</small></span><b>${i.pieces?esc(i.pieces)+' ×':''}</b></button>`).join('')}${dn?`<button class="ivdeal" data-ivdeal="${esc(b)}">${dn} ${dn===1?'Angebot':'Angebote'} dieser Marke ansehen</button>`:''}</article>`}).join('')||(inv.length?`<p class="card empty">Keine Sets für diese Auswahl.</p>`:'');
+ $('ivadd').hidden=!canW||!$('ivform').hidden;
+}
+const undAll=()=>[...src.filter(s=>s.undated&&typeof s.undated==='object').map(s=>({...s.undated,id:'u-'+s.id,portal:s.undated.portal||s.name,portalUrl:s.undated.portalUrl||s.url,items:Array.isArray(s.undated.items)?s.undated.items:[]})),...rel.filter(r=>!r.date)];
+const undated=()=>undAll().filter(r=>has([r.portal,r.brand,r.note,...(r.items||[]).map(i=>i.name)]));
+const srcHit=()=>src.filter(s=>has([s.name,s.role]));
+function hints(){
+ if(!st.q)return'';const out=[];
+ if(!st.all)for(const r of dated().filter(r=>KIND[r.kind]&&hitAll(r)).sort((a,b)=>b.date.localeCompare(a.date)))out.push(`<li><button data-go="${esc(r.id)}">${esc(r.brand)} ${esc(r.series)}</button><span class="soft">ausgeblendet: ${esc(KIND[r.kind])}</span></li>`);
+ for(const r of dated().filter(r=>hit(r)&&!inWin(r)).sort((a,b)=>b.date.localeCompare(a.date)))out.push(`<li><button data-go="${esc(r.id)}">${esc(r.brand)} ${esc(r.series)}</button><span class="soft">${agoT(ago(r.date))}</span></li>`);
+ const un=upOpen().length;if(un)out.push(`<li><button data-v="demnaechst">Demnächst</button><span class="soft">${un} ${un===1?'Ankündigung':'Ankündigungen'}</span></li>`);
+ const dn=dAll().filter(x=>dHit(x.s,x.i,'','')).length;if(dn)out.push(`<li><button data-v="angebote">Angebote</button><span class="soft">${dn} Treffer</span></li>`);
+ for(const r of undated())out.push(`<li><button data-v="ohne-datum">${esc(r.portal)}</button><span class="soft">Einträge ohne Datum</span></li>`);
+ for(const s of srcHit())out.push(`<li><button data-v="quellen">${esc(s.name)}</button><span class="soft">als Quelle</span></li>`);
+ return out.length?`<div class="card tip"><h3>Weitere Treffer für „${esc(st.q)}“</h3><ul>${out.join('')}</ul></div>`:'';
+}
+const SRCK={shop:'Shop',presse:'Fachpresse',messe:'Messe',hersteller:'Hersteller'};
+const upHit=u=>has([u.brand,u.series,u.portal,u.note,u.expected,...(u.items||[]).map(i=>i.name+' '+form(i))]);
+const upOpen=()=>upc.filter(u=>(u.status||'angekuendigt')==='angekuendigt'&&upHit(u)).sort((a,b)=>String(b.announced||'').localeCompare(String(a.announced||''))||String(a.brand).localeCompare(String(b.brand)));
+const upDone=()=>upc.filter(u=>u.status==='erschienen'&&okD(u.released)&&ago(u.released)<SPAN&&upHit(u)).sort((a,b)=>b.released.localeCompare(a.released));
+function upCard(u,done){
+ const I=(u.items||[]).filter(i=>!st.typ||i.type===st.typ),key='u:'+u.id,open=openSet.has(key),long=I.length>6,show=long&&!open?I.slice(0,4):I,pr=I.some(i=>typeof i.price==='number');
+ const d=done?u.released:u.announced,ok=okD(d);
+ return`<article class="card" id="r-${esc(key)}"><div class="hd">${svg(6,0,38,true)}<div><h3>${esc(u.brand)} ${esc(u.series)}</h3></div>${ok?`<time datetime="${esc(d)}">${dm(d)}<small>${done?'erschienen':'angekündigt'}</small></time>`:''}</div>
+ <div class="upk">${done?`<span class="tag">Erhältlich</span>`:`<span class="tag soon">${u.expected?'Erwartet: '+esc(u.expected):'Termin offen'}</span>`}${SRCK[u.source]?`<span class="tag">${SRCK[u.source]}</span>`:''}</div>
+ <p class="soft note">${u.source==='shop'?'Angekündigt bei':'Gemeldet von'} ${link(u.portalUrl,esc(u.portal)).replace(/<\/?span>/g,'')}${u.de?`. Bezug in Deutschland: ${esc(u.de)}`:''}${!done&&okD(u.checked)&&u.checked!==u.announced?`. Zuletzt geprüft am ${dm(u.checked)}`:''}</p>
+ ${u.note?`<p class="soft note">${esc(u.note)}</p>`:''}
+ ${done&&u.releaseRef&&rel.some(r=>r.id===u.releaseRef)?`<button class="more" data-go="${esc(u.releaseRef)}">Bei den Neuheiten ansehen</button>`:''}
+ ${show.length&&!done?`<table><thead><tr><th>${I.length===1?'Artikel':I.length+' Artikel'}</th>${pr?`<th class="p">Preis netto</th>`:''}</tr></thead><tbody>${show.map(i=>`<tr><td>${link(i.url,esc(i.name)+((i.pieces||form(i))?`<small${tip(i)}>${esc([i.pieces?i.pieces+' Teile':'',form(i)].filter(Boolean).join(', '))}</small>`:''))}</td>${pr?`<td class="p">${money(i,u.portalUrl,eur)}</td>`:''}</tr>`).join('')}</tbody></table>`:''}
+ ${long&&!done?`<button class="more" data-more="${esc(key)}">${open?'Weniger zeigen':`Alle ${I.length} Artikel zeigen`}</button>`:''}</article>`;
+}
+function drawUp(){
+ const A=upOpen(),B=upDone(),n=A.reduce((s,u)=>s+((u.items||[]).length||1),0);
+ $('upc').innerHTML=A.map(u=>upCard(u,false)).join('')||`<p class="card empty">${st.q?`Keine Ankündigung passt zu „${esc(st.q)}“.`:'Zurzeit ist nichts angekündigt.'}</p>`;
+ $('upc-done').innerHTML=B.length?`<h2>Inzwischen erschienen</h2><div class="cols">${B.map(u=>upCard(u,true)).join('')}</div>`:'';
+}
+function draw(){
+ if(!ready)return;tick();drawDeals();drawInv();drawUp();
+ const L=dated().filter(r=>hit(r)&&inWin(r)).sort((a,b)=>b.date.localeCompare(a.date)),N=L.filter(r=>!KIND[r.kind]),c=N.reduce((s,r)=>s+num(r),0);
+ const hid=dated().filter(r=>KIND[r.kind]&&inWin(r)).length,S=[...new Set(N.map(r=>`${r.brand} ${r.series}`))];
+ const w=TYP.find(t=>t[0]===st.typ)[1],noun=st.sh&&c!==1?SHN[st.sh]:st.typ&&!st.sh?w:'Artikel';
+ const fl=[st.sh&&SHN[st.sh],st.sz&&'Größe '+SZN[st.sz]].filter(Boolean),miss=(st.sh||st.sz)?dated().filter(r=>inWin(r)&&(st.all||!KIND[r.kind])&&(!st.por||r.portal===st.por)).reduce((n,r)=>n+(r.items||[]).filter(i=>(!st.typ||i.type===st.typ)&&gap(i)).length,0):0;
+ $('head').textContent=c?`${c} neue${c===1&&noun==='Artikel'?'r':''} ${noun} in ${st.d} Tagen`:`Nichts Neues in ${st.d} Tagen`;
+ $('sub').textContent=(fl.length?`Nur ${fl.join(', ')}. `:'')+(c?S.slice(0,3).join(', ')+(S.length>3?` und ${S.length-3} weitere`:'')+'.':'Keine datierte Neuheit für diese Auswahl.')+(hid&&!st.all?` ${hid===1?'Ein Eintrag':hid+' Einträge'} ausgeblendet, keine echte Neuheit.`:'')+(miss?` ${miss} Artikel ohne gesicherte Angabe zu Griffart oder Größe nicht gezählt.`:'');
+ $('seg').innerHTML=DAYS.map(d=>`<button data-d="${d}" aria-pressed="${d===st.d}">${d} Tage</button>`).join('');
+ $('typ').innerHTML=TYP.map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===st.typ}">${t}</button>`).join('');
+ $('fbtn').classList.toggle('on',!!(st.por||st.all||st.sh||st.sz||!st.ex));
+ const pool=dated().filter(r=>inWin(r)&&(st.all||!KIND[r.kind])&&(!st.por||r.portal===st.por));
+ const fch=(L,cur,a,n)=>L.map(([k,t])=>{const c=n(k);return`<button data-${a}="${k}" aria-pressed="${k===cur}"${c||k===cur||!k?'':' disabled'}>${t}${k?` <span class="n">${c}</span>`:''}</button>`}).join('');
+ $('fsh').innerHTML=fch(SH,st.sh,'sh',k=>pool.reduce((n,r)=>n+its(r,k,st.sz).length,0));
+ $('fsz').innerHTML=fch(SZ,st.sz,'sz',k=>pool.reduce((n,r)=>n+its(r,st.sh,k).length,0));
+ drawWall();
+ const tip=hints();
+ $('list').innerHTML=(L.map(card).join('')||`<p class="card empty">In den letzten ${st.d} Tagen gibt es keine Treffer für diese Auswahl.${tip?'':' Wähle oben einen längeren Zeitraum oder tippe einen Griff an der Wand an.'}</p>`)+tip;
+ const U=undated();
+ $('open').innerHTML=U.map(r=>`<article class="card"><div class="hd" style="grid-template-columns:minmax(0,1fr) auto"><h3>${link(r.portalUrl,esc(r.portal))}</h3>${/^\d{4}-\d{2}-\d{2}$/.test(r.checked||'')?`<time datetime="${esc(r.checked)}">${dm(r.checked)}<small>Stand</small></time>`:''}</div><p class="soft note">${esc(r.note)}</p><ul class="rows">${(r.items||[]).map(i=>`<li>${link(i.url,esc(i.name))}${i.price?`<span class="n">${eur(i.price)}</span>`:''}</li>`).join('')}</ul></article>`).join('')||`<p class="card empty">Keine Treffer für „${esc(st.q)}“.</p>`;
+ const Q=srcHit().sort((a,b)=>a.name.localeCompare(b.name)),GR=[['Liefert ein Datum','Der Shop gibt mit, wann ein Artikel eingestellt wurde.',s=>s.method==='Datum'],['Nur im Vergleich erkennbar','Kein Datum. Neues fällt auf, wenn man zwei Abrufe vergleicht.',s=>s.method==='Vergleich'],['Fachpresse','Monatliche Übersichten.',s=>s.method==='Meldung'],['Nur von Hand oder reiner Vertrieb','Wird nicht automatisch abgerufen.',s=>!['Datum','Vergleich','Meldung'].includes(s.method)]];
+ const H=hAll(),cnt=l=>H.filter(x=>x.st.l===l).length,prob=H.filter(x=>x.st.l==='bad'||x.st.l==='warn').sort((a,b)=>(a.st.l==='bad'?0:1)-(b.st.l==='bad'?0:1)||a.name.localeCompare(b.name));
+ $('srcs').innerHTML=(st.q?'':`<article class="card" id="hsum"><h2>Zustand der Abrufe</h2><div class="bars">${[['ok','erreichbar'],['warn','beim letzten Lauf gestört'],['bad','seit mehreren Läufen gestört'],['none','noch ohne Angabe']].filter(([l])=>cnt(l)).map(([l,t])=>`<span class="hs ${l}"><i aria-hidden="true"></i><b>${cnt(l)}</b> ${t}</span>`).join('')}</div>${prob.length?`<ul>${prob.map(x=>`<li>${hLine({...x.st,t:x.name+': '+x.st.t})}<button class="lnk" type="button" data-go-v="${x.v}" data-go-id="${esc(x.id)}">Ansehen</button></li>`).join('')}</ul>`:''}<p class="soft" style="margin-top:8px">Gezählt werden Neuheiten-Quellen und Angebots-Shops. Quellen von Hand sind nicht mitgezählt.</p></article>`)+GR.map(([h,t,f])=>{const A=Q.filter(f);return A.length?`<h2>${h} (${A.length})</h2><p class="intro">${t}</p><div class="cols">${A.map(s=>`<article class="card" id="src-${esc(s.id)}"><h3>${link(s.url,esc(s.name))}</h3><p class="soft">${esc(s.role)}</p>${hLine(hState(s.health,AUTO.includes(s.method)))}<p>${esc(s.finding)}</p></article>`).join('')}</div>`:''}).join('')||`<p class="card empty">Keine Treffer für „${esc(st.q)}“.</p>`;
+}
+function drawRest(){
+ const t=meta?.lastRun?new Date(meta.lastRun):null;
+ const bad=hAll().filter(x=>x.st.l==='bad').length;
+ $('stand').innerHTML=t?esc(`Stand ${t.toLocaleString('de-DE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}${(now-t)/DAY>5?', veraltet':''}`)+(bad?`, <button type="button" data-go-v="quellen">${bad} ${bad===1?'Quelle':'Quellen'} gestört</button>`:''):'';
+ const P=[...new Set(dated().map(r=>r.portal))].sort((a,b)=>a.localeCompare(b));
+ $('por').innerHTML='<option value="">Alle Portale</option>'+P.map(x=>`<option>${esc(x)}</option>`).join('');if(!P.includes(st.por))st.por='';$('por').value=st.por;
+}
+const AUTO=['Datum','Vergleich','Meldung'],okD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+function hState(h,auto=true){
+ if(!auto)return{l:'manual',t:'Wird nicht automatisch abgerufen'};
+ if(!h||typeof h!=='object'||!okD(h.lastTry))return{l:'none',t:'Noch kein Abruf erfasst',x:'Der Zustand wird ab dem nächsten Lauf der geplanten Aufgabe gespeichert.'};
+ const f=Math.max(0,parseInt(h.fails)||0),last=okD(h.lastOk)?dm(h.lastOk):null,err=h.error?String(h.error):'';
+ if(f>=2)return{l:'bad',t:`Seit ${f} Läufen nicht erreichbar`,x:(err?err.replace(/\.?$/,'. '):'')+(last?`Zuletzt erfolgreich am ${last}`:'Noch nie erfolgreich abgerufen.')};
+ if(f===1)return{l:'warn',t:'Beim letzten Lauf nicht erreichbar',x:(err?err.replace(/\.?$/,'. '):'')+(last?`Davor zuletzt erfolgreich am ${last}`:'')};
+ if(ago(h.lastTry)>10)return{l:'warn',t:`Seit ${dm(h.lastTry)} nicht mehr abgerufen`,x:''};
+ return{l:'ok',t:`Erreichbar, zuletzt am ${last||dm(h.lastTry)}`,x:''};
+}
+const hLine=st=>`<p class="hs ${st.l}"><i aria-hidden="true"></i><span>${esc(st.t)}${st.x?`<small>${esc(st.x)}</small>`:''}</span></p>`;
+const hAll=()=>[...src.map(s=>({name:s.name,v:'quellen',id:'src-'+s.id,st:hState(s.health,AUTO.includes(s.method))})),...(deals||[]).map(d=>({name:d.portal+' (Angebote)',v:'angebote',id:'r-deal:'+d.id,st:hState(d.health,!/^nicht automatisch/i.test(d.how||''))}))];
+const all=()=>{drawRest();draw()};
+function show(v,push){if(!$('v-'+v))v='neuheiten';view=v;
+ for(const s of['neuheiten','demnaechst','angebote','bestand','ohne-datum','quellen'])$('v-'+s).hidden=s!==v;
+ for(const b of $('tabs').children)b.toggleAttribute('aria-current',b.dataset.v===v);
+ if(push&&location.hash.slice(1)!==v)location.hash=v;if(v==='neuheiten'&&ready)drawWall()}
+function go(id){const r=rel.find(x=>x.id===id);if(!r)return;if(view!=='neuheiten')show('neuheiten',true);const n=ago(r.date);
+ if(n>=st.d)st.d=DAYS.find(d=>d>n)||60;if(KIND[r.kind])st.all=$('all').checked=true;
+ if(!hit(r)){st.q=st.typ=st.por='';$('q').value=$('por').value=''}save();draw();
+ const c=$('r-'+id);if(!c)return;c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('hit');setTimeout(()=>c.classList.remove('hit'),1600)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.d){st.d=+D.d;$('pick').hidden=true;save();draw();$('seg').querySelector(`[data-d="${st.d}"]`).focus({preventScroll:true})}
+ else if(D.t!==undefined){st.typ=D.t;save();draw();$('typ').querySelector(`[data-t="${st.typ}"]`).focus({preventScroll:true})}
+ else if(D.sh!==undefined||D.sz!==undefined){const k=D.sh!==undefined?'sh':'sz';st[k]=D[k];save();draw();document.querySelector(`#${view==='angebote'?'d':'f'}${k} [data-${k}="${st[k]}"]`)?.focus({preventScroll:true})}
+ else if(D.dk!==undefined){st.dk=D.dk;save();drawDeals();$('dkind').querySelector(`[data-dk="${st.dk}"]`).focus({preventScroll:true})}
+ else if(D.dt!==undefined){st.dt=D.dt;save();drawDeals();$('dtyp').querySelector(`[data-dt="${st.dt}"]`).focus({preventScroll:true})}
+ else if(D.more){const o=openSet.delete(D.more);if(!o)openSet.add(D.more);draw();if(o)$('r-'+D.more)?.scrollIntoView({block:'nearest'})}
+ else if(D.go){go(D.go)}
+ else if(D.hold){const ids=D.hold.split(' ');if(ids.length===1){$('pick').hidden=true;return go(ids[0])}
+  const A=ids.map(i=>rel.find(r=>r.id===i)).filter(Boolean);
+  $('pick').innerHTML=A.map(r=>`<button data-go="${esc(r.id)}"><span>${esc(r.brand)} ${esc(r.series)}</span><small>${dm(r.date)}</small></button>`).join('');$('pick').hidden=false;$('pick').scrollIntoView({block:'nearest',behavior:'smooth'})}
+ else if(D.v){const same=view===D.v;show(D.v,true);scrollTo({top:same?0:Math.min(scrollY,$('top').offsetHeight),behavior:same?'smooth':'auto'})}
+ else if(b.id==='sbtn'){const o=$('srow').hidden;$('srow').hidden=!o;b.setAttribute('aria-expanded',o);if(o)$('q').focus();else if(st.q){st.q=$('q').value='';draw()}}
+ else if(b.id==='fbtn'){const o=$('fpan').hidden;$('fpan').hidden=!o;b.setAttribute('aria-expanded',o)}});
+$('q').addEventListener('input',e=>{st.q=e.target.value.trim();$('pick').hidden=true;draw()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('ivadd').addEventListener('click',()=>ivOpen());
+$('ivcancel').addEventListener('click',ivCancel);
+$('iv-file').addEventListener('change',e=>{ivPick(e.target.files);e.target.value=''});
+$('ivph').addEventListener('click',e=>{const b=e.target.closest('[data-ivrm]');if(b){e.stopPropagation();ivF.ph=ivF.ph.filter(x=>x!==b.dataset.ivrm);if(ivNew.has(b.dataset.ivrm)){ivNew.delete(b.dataset.ivrm);dropAssets([b.dataset.ivrm])}drawPh();return}
+ const im=e.target.closest('[data-ivbig]');if(im){boxFrom=im;$('ivbox').querySelector('img').src=blob(im.dataset.ivbig);$('ivbox').hidden=false;$('ivboxx').focus()}});
+let boxFrom=null;const boxClose=()=>{$('ivbox').hidden=true;boxFrom?.focus?.();boxFrom=null};$('ivboxx').addEventListener('click',boxClose);$('ivbox').addEventListener('click',e=>{if(e.target.id==='ivbox')boxClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ivbox').hidden)boxClose();else if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.ivbig){e.preventDefault();e.target.click()}});$('ivdel').addEventListener('click',ivDelete);
+$('ivform').addEventListener('submit',ivSave);
+$('iv-brand').addEventListener('change',()=>{ivLists();ivMatch()});$('iv-series').addEventListener('change',ivMatch);
+$('iv-type').addEventListener('change',ivChips);
+$('ivform').addEventListener('click',e=>{const b=e.target.closest('button[data-ivsh],button[data-ivsz]');if(!b)return;e.stopPropagation();const k=b.dataset.ivsh!==undefined?'sh':'sz',v=b.dataset['iv'+k];ivF[k]=ivF[k].includes(v)?ivF[k].filter(x=>x!==v):[...ivF[k],v];ivChips();$('iv-'+k).querySelector(`[data-iv${k}="${v}"]`)?.focus()});
+$('v-bestand').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.iv){const it=(inv||[]).find(i=>i.id===b.dataset.iv);if(it)ivOpen(it)}
+ else if(b.dataset.ic!==undefined){st.ic=b.dataset.ic;save();drawInv()}
+ else if(b.dataset.ivdeal){st.q=b.dataset.ivdeal;$('q').value=st.q;$('srow').hidden=false;$('sbtn').setAttribute('aria-expanded','true');show('angebote',true);draw();scrollTo({top:0})}
+ else if(b.id==='ivundo')ivUndo()});
+$('v-bestand').addEventListener('change',e=>{if(e.target.id==='ivloc'){st.il=e.target.value;save();drawInv()}});
+$('all').checked=st.all;
+$('por').addEventListener('change',e=>{st.por=e.target.value;save();draw()});
+$('all').addEventListener('change',e=>{st.all=e.target.checked;save();draw()});
+$('ex').checked=$('dex').checked=st.ex;
+for(const id of['ex','dex'])$(id).addEventListener('change',e=>{st.ex=$('ex').checked=$('dex').checked=e.target.checked;save();draw()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&tick())all()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go-v]');if(!b)return;show(b.dataset.goV,true);const id=b.dataset.goId;if(id)requestAnimationFrame(()=>{const el=document.getElementById(id);if(el){el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}})});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1)||'neuheiten');
+let lastW=0;const ro=new ResizeObserver(()=>{const w=$('wall').clientWidth;if(ready&&w&&w!==lastW){lastW=w;drawWall()}});ro.observe($('wall'));
+addEventListener('claude:export',e=>{e.detail.setRows('#list',dated().flatMap(r=>(r.items?.length?r.items:[{name:r.note}]).map(i=>({Datum:r.date,Marke:r.brand,Serie:r.series,Artikel:i.name,Griffart:form(i),Stück:i.pieces||'','Preis netto':r2(netOf(i,r.portalUrl)),'Preis brutto':r2(grossOf(i,r.portalUrl)),Währung:typeof i.price==='number'?'EUR':'',Portal:r.portal,Link:i.url||r.portalUrl}))));
+ e.detail.setRows('#upc',upc.filter(u=>(u.status||'angekuendigt')==='angekuendigt').flatMap(u=>(u.items?.length?u.items:[{name:u.note}]).map(i=>({Angekündigt:u.announced||'',Erwartet:u.expected||'',Marke:u.brand,Serie:u.series,Artikel:i.name,Griffart:form(i),Stück:i.pieces||'','Preis netto':r2(netOf(i,u.portalUrl)),Quelle:u.portal,Link:i.url||u.portalUrl}))));
+ e.detail.setRows('#ivlist',(inv||[]).map(i=>({Hersteller:i.brand,Serie:i.series,Farbe:i.color||'',Anzahl:i.pieces||'',Art:i.type,Material:i.material||'',Griffart:form(i),Standort:i.loc||'',Zustand:i.cond||'',Gekauft:i.bought||'','Preis netto':r2(i.price),Notiz:i.note||'',Fotos:(i.photos||[]).length})));
+ e.detail.setRows('#deals',dAll().map(({s,i})=>({Shop:s.portal,Art:DKN[i.kind],Marke:i.brand||'',Artikel:i.name,Griffart:form(i),Stück:i.pieces||'','Preis netto':r2(netOf(i,s.portalUrl)),'Preis brutto':r2(grossOf(i,s.portalUrl)),'Vorher netto':i.old?r2(i.old*vk(i.url||s.portalUrl).n):'',Währung:s.cur||'EUR','Rabatt %':pct(i)||'',Link:i.url,Geprüft:s.checked})))});
+const CFG=window.GRIFFRADAR||{};let SB=null,SESS=null,ROLE=null,PH={};
+const hex32=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function phUrls(ids){if(!SB)return;const need=[...new Set(ids)].filter(x=>okId(x)&&!PH[x]);if(!need.length)return;
+ const{data}=await SB.storage.from('fotos').createSignedUrls(need,3600).catch(()=>({data:null}));for(const r of data||[])if(r.signedUrl)PH[r.path]=r.signedUrl}
+async function invLoad(){
+ if(!SB||!SESS){inv=null;drawAuth();return}
+ const{data,error}=await SB.from('inventory').select('id,data').limit(1000);
+ if(error){invErr=true;inv=null}else{invErr=false;inv=data.map(r=>({...(r.data||{}),id:r.id}))}
+ await phUrls((inv||[]).flatMap(i=>i.photos||[]));drawAuth();if(ready)drawInv()}
+function drawAuth(){
+ const el=$('ivauth'),on=!!SESS,mem=on&&(ROLE==='leser'||ROLE==='admin');
+ for(const k of['ivtop','ivfilt','ivlist'])$(k).hidden=!mem;
+ el.hidden=false;
+ if(!SB){el.innerHTML='<h2>Unser Bestand</h2><p class="soft">Der Bestand ist noch nicht eingerichtet.</p>';return}
+ if(!on){el.innerHTML='<h2>Unser Bestand</h2><p class="soft">Der Bestand ist nur für angemeldete Mitglieder sichtbar. Gib deine E-Mail-Adresse ein, dann bekommst du einen Anmeldelink.</p><form id="ivlogin"><input id="ivmail" type="email" required autocomplete="email" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse"><button type="submit">Anmeldelink schicken</button></form><p class="soft" id="ivlmsg" role="status"></p>';return}
+ el.innerHTML=`<div class="who"><span class="soft">Angemeldet als ${esc(SESS.user.email)}${mem?`, ${ROLE==='admin'?'Admin':'Leser'}`:''}</span><button type="button" id="ivout">Abmelden</button></div>${mem?'':'<p class="soft">Für dieses Konto ist noch keine Rolle freigeschaltet. Bitte wende dich an den Admin.</p>'}`;
+}
+document.addEventListener('submit',async e=>{if(e.target.id!=='ivlogin')return;e.preventDefault();const m=$('ivmail').value.trim();$('ivlmsg').textContent='Wird gesendet …';
+ const{error}=await SB.auth.signInWithOtp({email:m,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+ $('ivlmsg').textContent=error?'Das hat nicht geklappt. Ist die Adresse freigeschaltet?':'Schau in dein Postfach und öffne den Link auf diesem Gerät.'});
+document.addEventListener('click',async e=>{if(e.target.id==='ivout'&&SB){await SB.auth.signOut()}});
+async function setSess(s){SESS=s||null;ROLE=null;canW=false;
+ if(SESS){const{data}=await SB.from('profiles').select('role').eq('id',SESS.user.id).maybeSingle();ROLE=data?.role||null;canW=ROLE==='admin'}
+ await invLoad()}
+(async()=>{
+ const fail=m=>{if(!ready){$('stand').textContent='';$('list').innerHTML=`<p class="card empty">${m}</p>`}};
+ const get=f=>fetch('data/'+f+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+ try{
+  const[R,U,Dl,S,M]=await Promise.all(['releases','upcoming','deals','sources','meta'].map(get));
+  rel=R;upc=U;deals=Dl;src=S;meta=M.status||null;VAT=(M.vat&&M.vat.hosts)||{};ready=true;all();
+ }catch{dealErr=true;fail('Die Daten konnten nicht geladen werden. Bitte die Seite neu öffnen.')}
+ if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase){
+  SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
+  DBR={collection:()=>({add:async d=>{const{error}=await SB.from('inventory').insert({data:d});if(error)throw error;await invLoad()}}),
+   doc:p=>{const id=p.split('/')[1];return{set:async d=>{const{error}=await SB.from('inventory').upsert({id,data:d});if(error)throw error;await invLoad()},delete:async()=>{const{error}=await SB.from('inventory').delete().eq('id',id);if(error)throw error;await invLoad()}}}};
+  AST={upload:async b=>{const id=hex32();const{error}=await SB.storage.from('fotos').upload(id,b,{contentType:b.type||'image/jpeg'});if(error)throw{code:/quota|size/i.test(error.message)?'quota_exceeded':/row-level|policy|unauthor/i.test(error.message)?'not_granted':'',message:error.message};await phUrls([id]);return{id}},
+   delete:async id=>{await SB.storage.from('fotos').remove([id])}};
+  const fromLink=/[?&]code=/.test(location.search);const{data}=await SB.auth.getSession();await setSess(data.session);if(fromLink){history.replaceState(null,'',location.pathname+'#bestand');show('bestand')}
+  SB.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED')setSess(s)});
+ }else drawAuth();
+})();
+}
+</script>
+<style>
+/* Gestaltung seit 31.12.2026: Wand als Hauptelement, kleinere Ueberschrift, Karten mit Rangordnung */
+#hero{padding:0 0 14px;overflow:hidden}
+#hero>:not(#wall){margin-inline:14px}
+#wall{--l:112px;margin:0;border-radius:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),light-dark(#00000026,#ffffff17) calc(25% - 1px) 25%),var(--wall)}
+.lane{height:54px}
+.track{background:radial-gradient(circle,light-dark(#0000006b,#000000b0) 2.1px,light-dark(#ffffff8a,#ffffff26) 2.6px,transparent 3.6px) 50% 50%/27px 27px}
+.lane>span{align-self:center;justify-self:start;margin-left:8px;max-width:calc(100% - 12px);padding:3px 9px 2px;line-height:1.2;font-size:16px;background:light-dark(#fff,#ececec);color:#171717;border-radius:2px;box-shadow:0 1px 1.5px #0003;rotate:-1.4deg}
+.lane:nth-child(even)>span{rotate:1deg}
+.axis{height:30px}.axis>span{visibility:hidden}
+.win{background:light-dark(#ffffff66,#ffffff12);border-left:6px solid var(--tape)}
+#head{font-size:24px;margin-top:14px}#sub{font-size:15px}
+#seg{margin-top:12px}
+@media(min-width:900px){.lane{height:48px}#wall{--l:120px}#hero>:not(#wall){margin-inline:20px}#head{font-size:26px}}
+/* Neuheiten wie Routenschilder: Streifen in der Griffarbe statt Symbol */
+#list .rel{border-radius:4px;border-left:10px solid var(--c);padding-left:14px}
+#list .rel.aux{border-left:10px dashed var(--soft)}
+#list .rel .hd{grid-template-columns:minmax(0,1fr) auto}#list .rel .hd>.ico{display:none}
+#list .rel:first-child h3{font-size:31px}
+/* Angebote, Ohne Datum, Quellen ruhiger: Liste statt Kaesten */
+#deals>.card,#v-ohne-datum .cols>.card,#v-quellen .cols>.card{--line:light-dark(#0000002e,#ffffff24);--soft:light-dark(#4a4a4a,#b8b8b8);background:none;border-radius:0;border-top:3px solid var(--ink);padding:12px 2px 8px}
+</style></body></html>
