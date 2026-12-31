@@ -22,7 +22,8 @@ Repository > Settings > Pages > „Deploy from a branch“, Branch `main`, Ordne
 2. **SQL Editor** öffnen, den Inhalt von `supabase/schema.sql` einfügen und ausführen. Das legt die Tabellen, die Rollen, die Regeln und den Fotospeicher `fotos` an.
 3. **Authentication > Sign In / Providers**: „Allow new users to sign up“ ausschalten. So kann sich niemand selbst registrieren.
 4. **Authentication > URL Configuration**: Als „Site URL“ und unter „Redirect URLs“ die Adresse der App eintragen, also `https://<benutzername>.github.io/griffradar/`.
-5. **Project Settings > API**: „Project URL“ und den öffentlichen Schlüssel („anon“ oder „publishable“) in `config.js` eintragen. Niemals den Schlüssel „service_role“ oder „secret“ verwenden.
+5. **Authentication > Emails > Magic Link**: In den Text der E-Mail den Code einfügen, zum Beispiel `<p>Oder gib diesen Code in der App ein: <strong>{{ .Token }}</strong></p>`. So klappt die Anmeldung auch in der installierten App, wenn sich der Link im Browser öffnet.
+6. **Project Settings > API**: „Project URL“ und den öffentlichen Schlüssel („anon“ oder „publishable“) in `config.js` eintragen. Niemals den Schlüssel „service_role“ oder „secret“ verwenden.
 
 ### 3. Admin und Leser anlegen
 
