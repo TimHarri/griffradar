@@ -167,7 +167,7 @@ td.p span s,td small.pp{display:block;width:auto;font-size:13px;font-weight:400;
 </style>
 <section id="v-bestand" hidden>
  <div class="card" id="ivauth" hidden></div>
- <div class="card" id="ivtop"><h2 id="ivhead">Unser Bestand</h2><p class="soft" id="ivsub">Wird geladen.</p><div class="ivbars" id="ivbars"></div><button id="ivadd">Set erfassen</button></div>
+ <div class="card" id="ivtop" hidden><h2 id="ivhead">Unser Bestand</h2><p class="soft" id="ivsub">Wird geladen.</p><div class="ivbars" id="ivbars"></div><button id="ivadd">Set erfassen</button></div>
  <form class="card" id="ivform" hidden autocomplete="off">
   <h3 id="ivftitle">Set erfassen</h3>
   <div class="ivg"><label for="iv-brand">Hersteller<input id="iv-brand" list="ivb" required placeholder="z. B. VirginGrip"></label>
@@ -188,8 +188,8 @@ td.p span s,td small.pp{display:block;width:auto;font-size:13px;font-weight:400;
   <p id="ivmsg" role="status"></p>
   <div class="ivact"><button type="submit" id="ivsave">Speichern</button><button type="button" id="ivcancel">Abbrechen</button><button type="button" id="ivdel" hidden>Löschen</button></div>
  </form>
- <div id="ivfilt"></div>
- <div id="ivlist"></div>
+ <div id="ivfilt" hidden></div>
+ <div id="ivlist" hidden></div>
  <div id="ivbox" hidden role="dialog" aria-label="Foto"><img alt="" class="gray"><button type="button" id="ivboxx">Schließen</button></div><datalist id="ivb"></datalist><datalist id="ivs"></datalist><datalist id="ivc"></datalist><datalist id="ivl"></datalist>
 </section>
 <section id="v-ohne-datum" hidden><p class="intro">Diese Shops markieren Neuheiten oder sortieren danach, nennen aber kein Erscheinungsdatum. Was hier steht, kann Tage oder Monate alt sein.</p><div id="open" class="cols"></div></section>
