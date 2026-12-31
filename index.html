@@ -532,13 +532,27 @@ function drawAuth(){
  for(const k of['ivtop','ivfilt','ivlist'])$(k).hidden=!mem;
  el.hidden=false;
  if(!SB){el.innerHTML='<h2>Unser Bestand</h2><p class="soft">Der Bestand ist noch nicht eingerichtet.</p>';return}
- if(!on){el.innerHTML='<h2>Unser Bestand</h2><p class="soft">Der Bestand ist nur für angemeldete Mitglieder sichtbar. Gib deine E-Mail-Adresse ein, dann bekommst du einen Anmeldelink.</p><form id="ivlogin"><input id="ivmail" type="email" required autocomplete="email" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse"><button type="submit">Anmeldelink schicken</button></form><p class="soft" id="ivlmsg" role="status"></p>';return}
+ if(!on){el.innerHTML='<h2>Unser Bestand</h2><p class="soft">Der Bestand ist nur für angemeldete Mitglieder sichtbar. Gib deine E-Mail-Adresse ein, dann bekommst du einen Anmeldelink.</p><form id="ivlogin"><input id="ivmail" type="email" required autocomplete="email" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse"><button type="submit">Anmelde-E-Mail schicken</button></form><p class="soft" id="ivlmsg" role="status"></p><form id="ivcode" hidden><input id="ivtok" inputmode="numeric" autocomplete="one-time-code" required placeholder="Code aus der E-Mail" aria-label="Code aus der E-Mail"><button type="submit">Anmelden</button></form><button type="button" class="more" id="ivhave">Ich habe schon einen Code</button>';return}
  el.innerHTML=`<div class="who"><span class="soft">Angemeldet als ${esc(SESS.user.email)}${mem?`, ${ROLE==='admin'?'Admin':'Leser'}`:''}</span><button type="button" id="ivout">Abmelden</button></div>${mem?'':'<p class="soft">Für dieses Konto ist noch keine Rolle freigeschaltet. Bitte wende dich an den Admin.</p>'}`;
 }
-document.addEventListener('submit',async e=>{if(e.target.id!=='ivlogin')return;e.preventDefault();const m=$('ivmail').value.trim();$('ivlmsg').textContent='Wird gesendet …';
- const{error}=await SB.auth.signInWithOtp({email:m,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
- $('ivlmsg').textContent=error?'Das hat nicht geklappt. Ist die Adresse freigeschaltet?':'Schau in dein Postfach und öffne den Link auf diesem Gerät.'});
-document.addEventListener('click',async e=>{if(e.target.id==='ivout'&&SB){await SB.auth.signOut()}});
+const authErr=e=>{const m=String(e?.message||'');
+ if(e?.status===429||/rate limit|security purposes|too many/i.test(m))return'Gerade wurden zu viele Anmelde-E-Mails verschickt. Versuch es in etwa einer Stunde noch einmal. Hast du schon eine E-Mail mit Code, gib ihn unten ein.';
+ if(/signups? not allowed|not found|not allowed for otp/i.test(m))return'Diese Adresse ist nicht freigeschaltet. Bitte wende dich an den Admin.';
+ if(/expired|invalid/i.test(m))return'Der Code ist abgelaufen oder falsch. Lass dir eine neue E-Mail schicken.';
+ return'Das hat nicht geklappt ('+m.slice(0,120)+').'};
+const showCode=()=>{$('ivcode').hidden=false;$('ivhave').hidden=true;$('ivtok').focus()};
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='ivlogin'){e.preventDefault();const m=$('ivmail').value.trim();$('ivlmsg').textContent='Wird gesendet …';
+  const{error}=await SB.auth.signInWithOtp({email:m,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+  $('ivlmsg').textContent=error?authErr(error):'Schau in dein Postfach. Gib den Code aus der E-Mail hier ein oder öffne den Link auf diesem Gerät.';
+  if(!error)showCode();return}
+ if(e.target.id==='ivcode'){e.preventDefault();const m=$('ivmail').value.trim(),t=$('ivtok').value.replace(/\D/g,'');
+  if(!m){$('ivlmsg').textContent='Bitte oben zuerst deine E-Mail-Adresse eintragen.';return}
+  if(t.length<6){$('ivlmsg').textContent='Der Code hat mindestens 6 Ziffern.';return}
+  $('ivlmsg').textContent='Wird geprüft …';
+  const{error}=await SB.auth.verifyOtp({email:m,token:t,type:'email'});
+  if(error)$('ivlmsg').textContent=authErr(error)}});
+document.addEventListener('click',async e=>{if(e.target.id==='ivout'&&SB){await SB.auth.signOut()}if(e.target.id==='ivhave')showCode()});
 async function setSess(s){SESS=s||null;ROLE=null;canW=false;
  if(SESS){const{data}=await SB.from('profiles').select('role').eq('id',SESS.user.id).maybeSingle();ROLE=data?.role||null;canW=ROLE==='admin'}
  await invLoad()}
