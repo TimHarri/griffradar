@@ -15,6 +15,13 @@ create table if not exists public.inventory (
   updated_at timestamptz not null default now()
 );
 
+-- Rechte für angemeldete Nutzer. Neuere Supabase-Projekte vergeben sie nicht automatisch.
+-- Was jemand wirklich darf, entscheiden die Regeln weiter unten.
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.inventory to authenticated;
+revoke all on public.profiles, public.inventory from anon;
+
 alter table public.profiles enable row level security;
 alter table public.inventory enable row level security;
 
