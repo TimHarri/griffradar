@@ -173,13 +173,13 @@ td.p span s,td small.pp{display:block;width:auto;font-size:13px;font-weight:400;
   <div class="ivg"><label for="iv-brand">Hersteller<input id="iv-brand" list="ivb" required placeholder="z. B. VirginGrip"></label>
   <label for="iv-series">Serie oder Set<input id="iv-series" list="ivs" required placeholder="z. B. Meteora Jugs"></label></div>
   <p class="soft" id="ivhint" hidden></p>
-  <div class="ivg"><label for="iv-color">Farbe<input id="iv-color" list="ivc" placeholder="z. B. rot"></label>
-  <label for="iv-pieces">Anzahl<input id="iv-pieces" type="number" min="1" step="1" inputmode="numeric" placeholder="Stück"></label>
-  <label for="iv-type">Art<select id="iv-type"><option value="griffe">Griffe</option><option value="macro">Makros</option><option value="volumen">Volumen</option></select></label>
-  <label for="iv-mat">Material<select id="iv-mat"><option value="">–</option><option>PE</option><option>PU</option><option>Dual-Tex</option><option>Holz</option><option>GFK</option></select></label></div>
+  <div><b class="soft">Art</b><div class="chips" id="iv-ty" role="group" aria-label="Art"></div></div>
+  <div><b class="soft">Material</b><div class="chips" id="iv-ma" role="group" aria-label="Material"></div></div>
+  <div><b class="soft">Farbe</b><div class="chips wrap" id="iv-co" role="group" aria-label="Farbe"></div><div class="ivmore" id="ivmore"><input id="iv-color" list="ivc" placeholder="Andere Farbe, z. B. mint" aria-label="Andere Farbe"><button type="button" id="iv-coadd">Hinzufügen</button></div></div>
   <div><b class="soft">Griffart</b><div class="chips" id="iv-sh" role="group" aria-label="Griffart"></div></div>
   <div id="iv-szw"><b class="soft">Größe</b><div class="chips" id="iv-sz" role="group" aria-label="Größe"></div></div>
-  <div class="ivg"><label for="iv-loc">Standort<input id="iv-loc" list="ivl" placeholder="z. B. Boulderraum, Lager"></label>
+  <div class="ivg"><label for="iv-pieces">Anzahl<input id="iv-pieces" type="number" min="1" step="1" inputmode="numeric" placeholder="Stück"></label>
+  <label for="iv-loc">Standort<input id="iv-loc" list="ivl" placeholder="z. B. Boulderraum, Lager"></label>
   <label for="iv-cond">Zustand<select id="iv-cond"><option value="gut">gut</option><option value="reinigen">reinigen</option><option value="beschädigt">beschädigt</option><option value="ausgemustert">ausgemustert</option></select></label>
   <label for="iv-bought">Gekauft<input id="iv-bought" type="month"></label>
   <label for="iv-price">Preis netto für das Set<input id="iv-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="€"></label></div>
@@ -291,18 +291,29 @@ function drawDeals(){
 const SWC={rot:'#e3342b',blau:'#1f74f0',gelb:'#f5c400',grün:'#13a355',orange:'#ff7a1a',pink:'#e0218a',rosa:'#f49ac1',lila:'#8b46c8',violett:'#8b46c8',schwarz:'#16181a',weiß:'#ffffff',grau:'#8a9094',türkis:'#0f9aa8',braun:'#8b5a2b',beige:'#d9c7a7',natur:'#d9c7a7','neon-gelb':'#e6ff00','neon-grün':'#39ff14','neon-orange':'#ff6a00','neon-pink':'#ff2fa8'};
 const swc=c=>{const k=String(c||'').toLowerCase().trim();return SWC[k]||SWC[k.split(/[\s/,-]+/)[0]]||null};
 const sw=c=>{const v=swc(c);return v?`<span class="sw" style="background:${v}"></span>`:'<span class="sw x"></span>'};
-let inv=null,invErr=false,DBR=null,ivEdit=null,ivF={sh:[],sz:[]},ivArm=false,ivBusy=false,ivLast=null,canW=false;
+const sws=L=>L.length?L.slice(0,5).map(sw).join(''):sw('');
+const PAL=['rot','orange','gelb','grün','türkis','blau','lila','pink','braun','beige','weiß','grau','schwarz','neon-gelb','neon-grün','neon-orange','neon-pink'],TYN={griffe:'Griffe',macro:'Makros',volumen:'Volumen'},MAT=['PE','PU','Dual-Tex','Holz','GFK'];
+const arr=(a,x)=>Array.isArray(a)&&a.length?a.map(String):String(x||'').split(/\s*[,/+&]\s*|\s+und\s+/).map(v=>v.trim()).filter(Boolean);
+const ivCo=i=>arr(i.colors,i.color),ivMa=i=>arr(i.materials,i.material),ivTy=i=>Array.isArray(i.types)&&i.types.length?i.types:[i.type||'griffe'];
+const tyTxt=i=>{const t=ivTy(i);return t.length===1&&t[0]==='griffe'?'':t.map(k=>TYN[k]||k).join(' und ')};
+let inv=null,invErr=false,DBR=null,ivEdit=null,ivF={sh:[],sz:[],ty:['griffe'],ma:[],co:[]},ivArm=false,ivBusy=false,ivLast=null,canW=false;
 st.ic=st.ic||'';st.il=st.il||'';
-const ivAll=()=>(inv||[]).filter(i=>has([i.brand,i.series,i.color,i.loc,i.note,i.material,i.cond,form(i)]));
-const ivHit=i=>(!st.ic||String(i.color||'').toLowerCase()===st.ic)&&(!st.il||(i.loc||'')===st.il);
+const ivAll=()=>(inv||[]).filter(i=>has([i.brand,i.series,ivCo(i).join(' '),i.loc,i.note,ivMa(i).join(' '),tyTxt(i),i.cond,form(i)]));
+const ivHit=i=>(!st.ic||ivCo(i).some(c=>c.toLowerCase()===st.ic))&&(!st.il||(i.loc||'')===st.il);
 const known=()=>{const L=[];for(const r of [...rel,...undAll()])for(const i of r.items||[])L.push({brand:r.brand,i});for(const d of deals||[])for(const i of d.items||[])L.push({brand:i.brand||d.portal,i});return L};
-function ivChips(){$('iv-szw').hidden=$('iv-type').value!=='griffe';for(const[k,L]of[['sh',SH],['sz',SZ]])$('iv-'+k).innerHTML=L.filter(x=>x[0]).map(([v,t])=>`<button type="button" data-iv${k}="${v}" aria-pressed="${ivF[k].includes(v)}"${canW?'':' disabled'}>${t}</button>`).join('')}
+function ivChips(){
+ $('iv-szw').hidden=!ivF.ty.includes('griffe');$('ivmore').hidden=!canW;
+ const co=[...new Set([...PAL,...(inv||[]).flatMap(i=>ivCo(i).map(c=>c.toLowerCase())),...ivF.co])];
+ const G={ty:Object.entries(TYN),ma:[...new Set([...MAT,...ivF.ma])].map(m=>[m,esc(m)]),co:co.map(c=>[c,sw(c)+esc(c)]),sh:SH.filter(x=>x[0]),sz:SZ.filter(x=>x[0])};
+ for(const k in G)$('iv-'+k).innerHTML=G[k].map(([v,t])=>`<button type="button" data-ivk="${k}" data-ivv="${esc(v)}" aria-pressed="${ivF[k].includes(v)}"${canW?'':' disabled'}>${t}</button>`).join('');
+}
+function ivCoAdd(){const L=$('iv-color').value.split(/\s*[,/+&]\s*/).map(x=>x.trim().toLowerCase()).filter(Boolean);if(!L.length)return;ivF.co=[...new Set([...ivF.co,...L])];$('iv-color').value='';ivChips()}
 function ivLists(){
  const K=known(),B=[...new Set([...(inv||[]).map(i=>i.brand),...rel.map(r=>r.brand),...K.map(x=>x.brand)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  $('ivb').innerHTML=B.map(b=>`<option value="${esc(b)}"></option>`).join('');
  const b=$('iv-brand').value.trim().toLowerCase(),S=[...new Set([...(inv||[]).filter(i=>!b||String(i.brand).toLowerCase()===b).map(i=>i.series),...K.filter(x=>!b||String(x.brand).toLowerCase()===b).map(x=>x.i.name)].filter(Boolean))].slice(0,300);
  $('ivs').innerHTML=S.map(v=>`<option value="${esc(v)}"></option>`).join('');
- $('ivc').innerHTML=[...new Set([...Object.keys(SWC),...(inv||[]).map(i=>i.color).filter(Boolean)])].map(v=>`<option value="${esc(v)}"></option>`).join('');
+ $('ivc').innerHTML=[...new Set([...Object.keys(SWC),...(inv||[]).flatMap(i=>ivCo(i).map(c=>c.toLowerCase()))])].filter(c=>!PAL.includes(c)).map(v=>`<option value="${esc(v)}"></option>`).join('');
  $('ivl').innerHTML=[...new Set((inv||[]).map(i=>i.loc).filter(Boolean))].map(v=>`<option value="${esc(v)}"></option>`).join('');
 }
 let AST=null,ivNew=new Set(),ivOrig=[],ivDelT=null;
@@ -331,9 +342,9 @@ async function ivPick(files){
 const dropAssets=L=>{for(const x of L)if(okId(x))AST?.delete(x).catch(()=>{})};
 function ivCancel(){dropAssets([...ivNew]);ivNew=new Set();ivClose()}
 function ivOpen(it){
- ivEdit=it||null;ivArm=false;ivF={sh:[...(it?.shape||[])],sz:[...(it?.size||[])],ph:[...(it?.photos||[])].filter(okId)};ivOrig=[...ivF.ph];ivNew=new Set();$('ivpmsg').textContent='';$('iv-file').value='';drawPh();
- const f={brand:'',series:'',color:'',pieces:'',type:'griffe',material:'',loc:'',cond:'gut',bought:'',price:'',note:'',...(it||{})};
- for(const k of['brand','series','color','pieces','type','loc','cond','bought','price','note'])$('iv-'+k).value=f[k]??'';$('iv-mat').value=f.material||'';
+ ivEdit=it||null;ivArm=false;ivF={sh:[...(it?.shape||[])],sz:[...(it?.size||[])],ty:ivTy(it||{}).filter(k=>TYN[k]),ma:ivMa(it||{}),co:ivCo(it||{}).map(c=>c.toLowerCase()),tyT:!!it,ph:[...(it?.photos||[])].filter(okId)};if(!ivF.ty.length)ivF.ty=['griffe'];ivOrig=[...ivF.ph];ivNew=new Set();$('ivpmsg').textContent='';$('iv-file').value='';drawPh();
+ const f={brand:'',series:'',pieces:'',loc:'',cond:'gut',bought:'',price:'',note:'',...(it||{})};
+ for(const k of['brand','series','pieces','loc','cond','bought','price','note'])$('iv-'+k).value=f[k]??'';$('iv-color').value='';
  $('ivftitle').textContent=!canW?'Set ansehen':it?'Set bearbeiten':'Set erfassen';
  for(const e of $('ivform').querySelectorAll('input,select,textarea'))e.disabled=!canW;$('ivsave').hidden=!canW;$('ivcancel').textContent=canW?'Abbrechen':'Schließen';$('ivdel').hidden=!it||!canW;$('ivdel').classList.remove('arm');$('ivdel').textContent='Löschen';
  $('ivmsg').textContent='';$('ivmsg').className='';$('ivhint').hidden=true;$('ivform').hidden=false;$('ivadd').hidden=true;ivChips();ivLists();
@@ -348,7 +359,7 @@ function ivMatch(){
  if(!ivF.sh.length&&i.shape?.length){ivF.sh=[...i.shape];done.push('Griffart')}
  if(!ivF.sz.length&&i.size?.length){ivF.sz=[...i.size];done.push('Größe')}
  if(!$('iv-pieces').value&&+i.pieces>0){$('iv-pieces').value=i.pieces;done.push('Anzahl')}
- if(i.type)$('iv-type').value=i.type;if(!$('iv-brand').value&&m.brand){$('iv-brand').value=m.brand}
+ if(TYN[i.type]&&!ivF.tyT)ivF.ty=[i.type];if(!$('iv-brand').value&&m.brand){$('iv-brand').value=m.brand}
  ivChips();if(done.length){$('ivhint').textContent=`${done.join(', ')} aus dem Griffradar übernommen${(i.est||[]).length?', teils geschätzt':''}. Bitte prüfen.`;$('ivhint').hidden=false}
 }
 async function ivSave(e){
@@ -356,7 +367,8 @@ async function ivSave(e){
  const v=k=>$('iv-'+k).value.trim(),brand=v('brand'),series=v('series');
  if(!brand||!series){$('ivmsg').textContent='Bitte Hersteller und Serie angeben.';$('ivmsg').className='err';return}
  const pc=parseInt(v('pieces'),10),pr=parseFloat(v('price').replace(',','.'));
- const d={brand,series,color:v('color'),pieces:pc>0?pc:null,type:$('iv-type').value,material:$('iv-mat').value,shape:ivF.sh,size:$('iv-type').value==='griffe'?ivF.sz:[],loc:v('loc'),cond:$('iv-cond').value,bought:v('bought'),price:pr>=0?Math.round(pr*100)/100:null,note:v('note'),photos:ivF.ph.filter(okId),updated:new Date().toISOString()};
+ ivCoAdd();
+ const d={brand,series,colors:ivF.co,color:ivF.co.join(', '),pieces:pc>0?pc:null,types:Object.keys(TYN).filter(k=>ivF.ty.includes(k)),type:ivF.ty.includes('griffe')?'griffe':ivF.ty[0],materials:ivF.ma,material:ivF.ma.join(', '),shape:ivF.sh,size:ivF.ty.includes('griffe')?ivF.sz:[],loc:v('loc'),cond:$('iv-cond').value,bought:v('bought'),price:pr>=0?Math.round(pr*100)/100:null,note:v('note'),photos:ivF.ph.filter(okId),updated:new Date().toISOString()};
  if(!DBR){$('ivmsg').textContent='Die Datenbank ist hier nicht verfügbar.';$('ivmsg').className='err';return}
  ivBusy=true;$('ivsave').disabled=true;$('ivmsg').className='';$('ivmsg').textContent='Wird gespeichert …';
  try{if(ivEdit)await DBR.doc('inventory/'+ivEdit.id).set({...d,created:ivEdit.created||d.updated});else await DBR.collection('inventory').add({...d,created:d.updated});dropAssets(ivOrig.filter(x=>!d.photos.includes(x)));ivNew=new Set();ivClose();$('ivsub').dataset.flash='Gespeichert.';$('ivsub').dataset.until=Date.now()+4000;setTimeout(drawInv,4100)}
@@ -373,18 +385,18 @@ async function ivUndo(){const it=ivLast;if(!it||!DBR)return;ivLast=null;clearTim
 function drawInv(){
  if(!inv){$('ivhead').textContent='Unser Bestand';$('ivsub').textContent=invErr?'Der Bestand konnte nicht geladen werden. Bitte die Seite neu öffnen.':'Wird geladen.';return}
  const A=ivAll(),V=A.filter(ivHit),pcs=a=>a.reduce((n,i)=>n+(+i.pieces||0),0),brands=new Set(V.map(i=>i.brand));
- $('ivhead').textContent=inv.length?`${pcs(V).toLocaleString('de-DE')} ${V.some(i=>i.type==='griffe')||!V.length?'Griffe':'Teile'} in ${V.length} ${V.length===1?'Set':'Sets'}`:'Noch nichts erfasst';
+ $('ivhead').textContent=inv.length?`${pcs(V).toLocaleString('de-DE')} ${V.some(i=>ivTy(i).includes('griffe'))||!V.length?'Griffe':'Teile'} in ${V.length} ${V.length===1?'Set':'Sets'}`:'Noch nichts erfasst';
  const fl=Date.now()<(+$('ivsub').dataset.until||0)?$('ivsub').dataset.flash:'';
  $('ivsub').innerHTML=esc(inv.length?`${fl?fl+' ':''}Von ${brands.size} ${brands.size===1?'Hersteller':'Herstellern'}${V.length<inv.length?`, gefiltert aus ${inv.length} Sets`:''}.`:'Erfasse eure Sets mit Hersteller, Serie, Farbe, Anzahl und Standort. Griffart, Größe und Stückzahl übernimmt die Seite, wenn das Set im Griffradar steht.')+(ivLast?` <button type="button" class="ivdeal" id="ivundo">Löschen rückgängig</button>`:'');
  const G=SH.filter(x=>x[0]).map(([k,t])=>[t,pcs(V.filter(i=>(i.shape||[]).includes(k)))]).filter(x=>x[1]),mx=Math.max(1,...G.map(x=>x[1]));
  $('ivbars').innerHTML=G.length?G.map(([t,n])=>`<div class="ivbar"><span>${t}</span><i style="width:${n/mx*100}%"></i><b>${n}</b></div>`).join(''):'';
- const C=[...new Set(A.map(i=>String(i.color||'').toLowerCase()).filter(Boolean))].sort(),Lo=[...new Set(A.map(i=>i.loc).filter(Boolean))].sort();
+ const C=[...new Set(A.flatMap(i=>ivCo(i).map(c=>c.toLowerCase())))].sort(),Lo=[...new Set(A.map(i=>i.loc).filter(Boolean))].sort();
  if(st.ic&&!C.includes(st.ic))st.ic='';if(st.il&&!Lo.includes(st.il))st.il='';
- $('ivfilt').innerHTML=(C.length>1?`<div class="chips" role="group" aria-label="Farbe"><button data-ic="" aria-pressed="${!st.ic}">Alle Farben</button>${C.map(c=>`<button data-ic="${esc(c)}" aria-pressed="${st.ic===c}">${sw(c)}${esc(c)} <span class="n">${pcs(A.filter(i=>String(i.color||'').toLowerCase()===c))}</span></button>`).join('')}</div>`:'')+(Lo.length>1?`<select id="ivloc" aria-label="Standort"><option value="">Alle Standorte</option>${Lo.map(l=>`<option${st.il===l?' selected':''}>${esc(l)}</option>`).join('')}</select>`:'');
+ $('ivfilt').innerHTML=(C.length>1?`<div class="chips" role="group" aria-label="Farbe"><button data-ic="" aria-pressed="${!st.ic}">Alle Farben</button>${C.map(c=>`<button data-ic="${esc(c)}" aria-pressed="${st.ic===c}">${sw(c)}${esc(c)} <span class="n">${pcs(A.filter(i=>ivCo(i).some(x=>x.toLowerCase()===c)))}</span></button>`).join('')}</div>`:'')+(Lo.length>1?`<select id="ivloc" aria-label="Standort"><option value="">Alle Standorte</option>${Lo.map(l=>`<option${st.il===l?' selected':''}>${esc(l)}</option>`).join('')}</select>`:'');
  const by={};for(const i of V)(by[i.brand]||=[]).push(i);
  const D=dAll();
  $('ivlist').innerHTML=Object.keys(by).sort((a,b)=>a.localeCompare(b)).map(b=>{const L=by[b].sort((x,y)=>String(x.series).localeCompare(y.series)),dn=D.filter(x=>String(x.i.brand||x.s.portal).toLowerCase()===b.toLowerCase()).length;
-  return`<article class="card"><div class="hd" style="grid-template-columns:minmax(0,1fr) auto"><h3>${esc(b)}</h3><time>${pcs(L)}<small>${L.length===1?'1 Set':L.length+' Sets'}</small></time></div>${L.map(i=>`<button class="ivrow" data-iv="${esc(i.id)}">${okId(i.photos?.[0])?`<img class="ivth gray" src="${blob(i.photos[0])}" alt="" loading="lazy">`:''}<span><span>${sw(i.color)}${esc(i.series)}</span><small>${esc([i.color,i.material,form(i),i.loc,i.cond&&i.cond!=='gut'?i.cond:''].filter(Boolean).join(', '))}</small></span><b>${i.pieces?esc(i.pieces)+' ×':''}</b></button>`).join('')}${dn?`<button class="ivdeal" data-ivdeal="${esc(b)}">${dn} ${dn===1?'Angebot':'Angebote'} dieser Marke ansehen</button>`:''}</article>`}).join('')||(inv.length?`<p class="card empty">Keine Sets für diese Auswahl.</p>`:'');
+  return`<article class="card"><div class="hd" style="grid-template-columns:minmax(0,1fr) auto"><h3>${esc(b)}</h3><time>${pcs(L)}<small>${L.length===1?'1 Set':L.length+' Sets'}</small></time></div>${L.map(i=>`<button class="ivrow" data-iv="${esc(i.id)}">${okId(i.photos?.[0])?`<img class="ivth gray" src="${blob(i.photos[0])}" alt="" loading="lazy">`:''}<span><span>${sws(ivCo(i))}${esc(i.series)}</span><small>${esc([ivCo(i).join(' / '),tyTxt(i),ivMa(i).join(' / '),form(i),i.loc,i.cond&&i.cond!=='gut'?i.cond:''].filter(Boolean).join(', '))}</small></span><b>${i.pieces?esc(i.pieces)+' ×':''}</b></button>`).join('')}${dn?`<button class="ivdeal" data-ivdeal="${esc(b)}">${dn} ${dn===1?'Angebot':'Angebote'} dieser Marke ansehen</button>`:''}</article>`}).join('')||(inv.length?`<p class="card empty">Keine Sets für diese Auswahl.</p>`:'');
  $('ivadd').hidden=!canW||!$('ivform').hidden;
 }
 const undAll=()=>[...src.filter(s=>s.undated&&typeof s.undated==='object').map(s=>({...s.undated,id:'u-'+s.id,portal:s.undated.portal||s.name,portalUrl:s.undated.portalUrl||s.url,items:Array.isArray(s.undated.items)?s.undated.items:[]})),...rel.filter(r=>!r.date)];
@@ -497,8 +509,8 @@ let boxFrom=null;const boxClose=()=>{$('ivbox').hidden=true;boxFrom?.focus?.();b
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ivbox').hidden)boxClose();else if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.ivbig){e.preventDefault();e.target.click()}});$('ivdel').addEventListener('click',ivDelete);
 $('ivform').addEventListener('submit',ivSave);
 $('iv-brand').addEventListener('change',()=>{ivLists();ivMatch()});$('iv-series').addEventListener('change',ivMatch);
-$('iv-type').addEventListener('change',ivChips);
-$('ivform').addEventListener('click',e=>{const b=e.target.closest('button[data-ivsh],button[data-ivsz]');if(!b)return;e.stopPropagation();const k=b.dataset.ivsh!==undefined?'sh':'sz',v=b.dataset['iv'+k];ivF[k]=ivF[k].includes(v)?ivF[k].filter(x=>x!==v):[...ivF[k],v];ivChips();$('iv-'+k).querySelector(`[data-iv${k}="${v}"]`)?.focus()});
+$('iv-color').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ivCoAdd()}});
+$('ivform').addEventListener('click',e=>{if(e.target.id==='iv-coadd'){ivCoAdd();return}const b=e.target.closest('button[data-ivk]');if(!b)return;e.stopPropagation();const k=b.dataset.ivk,v=b.dataset.ivv,on=ivF[k].includes(v);if(on&&k==='ty'&&ivF.ty.length===1)return;ivF[k]=on?ivF[k].filter(x=>x!==v):[...ivF[k],v];if(k==='ty')ivF.tyT=true;ivChips();$('iv-'+k).querySelector(`[data-ivv="${CSS.escape(v)}"]`)?.focus()});
 $('v-bestand').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.iv){const it=(inv||[]).find(i=>i.id===b.dataset.iv);if(it)ivOpen(it)}
  else if(b.dataset.ic!==undefined){st.ic=b.dataset.ic;save();drawInv()}
@@ -516,7 +528,7 @@ addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.ha
 let lastW=0;const ro=new ResizeObserver(()=>{const w=$('wall').clientWidth;if(ready&&w&&w!==lastW){lastW=w;drawWall()}});ro.observe($('wall'));
 addEventListener('claude:export',e=>{e.detail.setRows('#list',dated().flatMap(r=>(r.items?.length?r.items:[{name:r.note}]).map(i=>({Datum:r.date,Marke:r.brand,Serie:r.series,Artikel:i.name,Griffart:form(i),Stück:i.pieces||'','Preis netto':r2(netOf(i,r.portalUrl)),'Preis brutto':r2(grossOf(i,r.portalUrl)),Währung:typeof i.price==='number'?'EUR':'',Portal:r.portal,Link:i.url||r.portalUrl}))));
  e.detail.setRows('#upc',upc.filter(u=>(u.status||'angekuendigt')==='angekuendigt').flatMap(u=>(u.items?.length?u.items:[{name:u.note}]).map(i=>({Angekündigt:u.announced||'',Erwartet:u.expected||'',Marke:u.brand,Serie:u.series,Artikel:i.name,Griffart:form(i),Stück:i.pieces||'','Preis netto':r2(netOf(i,u.portalUrl)),Quelle:u.portal,Link:i.url||u.portalUrl}))));
- e.detail.setRows('#ivlist',(inv||[]).map(i=>({Hersteller:i.brand,Serie:i.series,Farbe:i.color||'',Anzahl:i.pieces||'',Art:i.type,Material:i.material||'',Griffart:form(i),Standort:i.loc||'',Zustand:i.cond||'',Gekauft:i.bought||'','Preis netto':r2(i.price),Notiz:i.note||'',Fotos:(i.photos||[]).length})));
+ e.detail.setRows('#ivlist',(inv||[]).map(i=>({Hersteller:i.brand,Serie:i.series,Farbe:ivCo(i).join(', '),Anzahl:i.pieces||'',Art:ivTy(i).map(k=>TYN[k]||k).join(', '),Material:ivMa(i).join(', '),Griffart:form(i),Standort:i.loc||'',Zustand:i.cond||'',Gekauft:i.bought||'','Preis netto':r2(i.price),Notiz:i.note||'',Fotos:(i.photos||[]).length})));
  e.detail.setRows('#deals',dAll().map(({s,i})=>({Shop:s.portal,Art:DKN[i.kind],Marke:i.brand||'',Artikel:i.name,Griffart:form(i),Stück:i.pieces||'','Preis netto':r2(netOf(i,s.portalUrl)),'Preis brutto':r2(grossOf(i,s.portalUrl)),'Vorher netto':i.old?r2(i.old*vk(i.url||s.portalUrl).n):'',Währung:s.cur||'EUR','Rabatt %':pct(i)||'',Link:i.url,Geprüft:s.checked})))});
 const CFG=window.GRIFFRADAR||{};let SB=null,SESS=null,ROLE=null,PH={};
 const hex32=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -596,5 +608,5 @@ async function setSess(s){SESS=s||null;ROLE=null;canW=false;
 #list .rel .hd{grid-template-columns:minmax(0,1fr) auto}#list .rel .hd>.ico{display:none}
 #list .rel:first-child h3{font-size:31px}
 /* Angebote, Ohne Datum, Quellen ruhiger: Liste statt Kaesten */
-#deals>.card,#v-ohne-datum .cols>.card,#v-quellen .cols>.card{--line:light-dark(#0000002e,#ffffff24);--soft:light-dark(#4a4a4a,#b8b8b8);background:none;border-radius:0;border-top:3px solid var(--ink);padding:12px 2px 8px}
+#ivform .chips.wrap{flex-wrap:wrap;overflow:visible}#iv-co button{padding:0 11px}.ivmore{display:flex;gap:8px;margin-top:8px}.ivmore input{flex:1 1 auto;min-width:0}.ivmore button{flex:none;background:var(--fill)}.sw+.sw{margin-left:-11px;box-shadow:inset 0 0 0 1px #0004,0 0 0 2px var(--card)}
 </style></body></html>
